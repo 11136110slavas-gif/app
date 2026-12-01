@@ -405,7 +405,7 @@ const TABS = [['home','Главная'],['water','Вода'],['prog','Прогр
 function renderTabs(){
   $('#tabbar').innerHTML = TABS.map(([k,t]) => `<button class="${page===k?'on':''}" onclick="go('${k}')">${ICON[k]}<span>${t}</span></button>`).join('');
 }
-function go(p, s){ haptic('sel'); page=p; sub=s||null; quiz=null; recOpen=null; if(p!=='book') book=null; render(); window.scrollTo(0,0); }
+function go(p, s){ haptic('sel'); page=p; sub=s||null; quiz=null; recOpen=null; kbQuiz=null; if(p!=='book') book=null; render(); window.scrollTo(0,0); }
 function setBack(on){ if(!tg||!tg.BackButton) return; try{ on ? tg.BackButton.show() : tg.BackButton.hide(); }catch(e){} }
 
 /* ============================== ГЛАВНАЯ ============================== */
@@ -521,23 +521,24 @@ function vWater(){
   <div class="water-wrap"><div class="bottle" id="bottle">
     <svg viewBox="0 0 190 270" width="190" height="270" style="position:absolute;inset:0">
       <defs>
-        <clipPath id="glass"><path d="M28 18h134l-14 232a14 14 0 0 1-14 13H56a14 14 0 0 1-14-13z"/></clipPath>
+        <clipPath id="glass"><path d="M78 34h34v10c0 10 40 16 40 40v158q0 18-18 18H56q-18 0-18-18V84c0-24 40-30 40-40z"/></clipPath>
         <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fdcff"/><stop offset="1" stop-color="#1f6fd0"/></linearGradient>
       </defs>
-      <path d="M28 18h134l-14 232a14 14 0 0 1-14 13H56a14 14 0 0 1-14-13z" fill="#13161c" stroke="#2a3040" stroke-width="3"/>
+      <path d="M78 34h34v10c0 10 40 16 40 40v158q0 18-18 18H56q-18 0-18-18V84c0-24 40-30 40-40z" fill="#13161c" stroke="#2a3040" stroke-width="3"/>
+      <rect x="72" y="8" width="46" height="28" rx="6" fill="#3aa8f0"/><path d="M80 12v20M88 12v20M96 12v20M104 12v20M112 12v20" stroke="rgba(0,0,0,.18)" stroke-width="2"/>
       <g clip-path="url(#glass)"><g id="waterLevel" style="transform:translateY(${(1-pct)*250+8}px)">
         <g class="wave2"><path d="M0 8 Q25 0 50 8 T100 8 T150 8 T200 8 T250 8 T300 8 T350 8 T400 8 V300 H0z" fill="#3aa8f0"/></g>
         <g class="wave"><path d="M0 12 Q25 2 50 12 T100 12 T150 12 T200 12 T250 12 T300 12 T350 12 T400 12 V300 H0z" fill="url(#wg)"/></g>
         <clipPath id="wclip"><rect x="0" y="16" width="200" height="300"/></clipPath><g clip-path="url(#wclip)">${bubbles}</g>
       </g></g>
-      <path d="M40 30 L50 230" stroke="rgba(255,255,255,.08)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M50 100 L50 236" stroke="rgba(255,255,255,.10)" stroke-width="6" stroke-linecap="round"/>
     </svg>
     <div class="num"><b id="wnum">${w.today}</b><span>мл · ${Math.round(pct*100)}%</span></div>
   </div>
   <div class="mute small" style="margin-top:8px" id="wleft">${w.today>=w.goal?'Норма на сегодня выполнена 🎉':'Осталось '+(w.goal-w.today)+' мл'}</div></div>
   <div class="addw">
     <button onclick="addWater(250)"><i>🥛</i>+250<span>стакан</span></button>
-    <button onclick="addWater(500)"><i>🧴</i>+500<span>бутылка</span></button>
+    <button onclick="addWater(500)"><i><svg width="26" height="30" viewBox="0 0 26 30" style="display:block;margin:0 auto"><rect x="8" y="0.5" width="10" height="5" rx="1.5" fill="#3aa8f0"/><path d="M10 5.5h6v1.5c0 1.6 6 2.6 6 6.5v12q0 3-3 3H7q-3 0-3-3v-12c0-3.9 6-4.9 6-6.5z" fill="#7fdcff"/><path d="M4 16h18v9.5q0 3-3 3H7q-3 0-3-3z" fill="#2f8fe0"/></svg></i>+500<span>бутылка</span></button>
     <button onclick="addWater(-250)"><i>↩️</i>−250<span>отменить</span></button>
   </div>
   <div class="card streak" style="margin-top:14px"><span class="fire">🔥</span><div style="flex:1"><h3>${w.streak} ${plural(w.streak,'день','дня','дней')} подряд</h3><div class="mute small">Рекорд: ${w.best||w.streak} · норма засчитывается от 90%</div></div></div>
@@ -704,14 +705,15 @@ const SWAPS = [
   ['🍫','Молочная шоколадка','2–3 дольки тёмного шоколада','сладкое закрыто, минус 400 ккал'],
   ['🥖','Белый батон','Цельнозерновой хлеб или лаваш','дольше сытно, меньше тянет на перекус']
 ];
-let foodTab='plan', recTag='Все', recOpen=null, foodQ='', foodCat='Мясо и рыба';
+let foodTab='diary', recTag='Все', recOpen=null, foodQ='', foodCat='Мясо и рыба';
 function vFood(){
   if(quiz && quiz.type==='food') return vQuiz();
   if(recOpen) return vRecipe(RECIPES.find(r=>r.id===recOpen));
   let h=`<h1>Питание</h1><div class="mute" style="margin-top:4px">Вкусно, сытно и без жёстких диет</div>
-  <div class="seg" style="margin:16px 0 14px">${[['plan','Мой план'],['rec','Рецепты'],['prod','Продукты']].map(([k,t])=>`<button class="${foodTab===k?'on':''}" onclick="foodTab='${k}';render()">${t}</button>`).join('')}</div>`;
+  <div class="seg" style="margin:16px 0 14px">${[['diary','КБЖУ'],['plan','План'],['rec','Рецепты'],['prod','Продукты']].map(([k,t])=>`<button class="${foodTab===k?'on':''}" onclick="foodTab='${k}';render()">${t}</button>`).join('')}</div>`;
   if(foodTab==='rec') return h+vRecipes();
   if(foodTab==='prod') return h+vProducts();
+  if(foodTab==='diary') return h+vDiary();
   const r=S.food;
   if(r && FOOD_RESULTS[r.goal]) h+=foodResult(r); else
     h+=`<div class="card result-hero fade"><span style="font-size:36px">🥗</span><h3 style="margin:8px 0 4px;font-size:19px">План питания за 1 минуту</h3><div class="mute small">5 вопросов — и вы получите понятный план: что класть в тарелку и что поменять в первую очередь</div><button class="btn" style="margin-top:14px" onclick="startFood()">Пройти тест</button></div>`;
@@ -737,7 +739,8 @@ function vRecipe(r){
     <div class="grid3" style="text-align:center"><div><b style="font-size:20px;color:#5fd0ff">${r.p} г</b><div class="xs mute">белки</div></div><div><b style="font-size:20px;color:#ffb648">${r.f} г</b><div class="xs mute">жиры</div></div><div><b style="font-size:20px;color:var(--lime)">${r.c} г</b><div class="xs mute">углеводы</div></div></div></div>
   <div class="card"><h3>Ингредиенты</h3><ul class="steps ok" style="margin-top:12px">${r.ing.map(x=>`<li class="small">${x}</li>`).join('')}</ul></div>
   <div class="card"><h3>Как готовить</h3><ul class="steps" style="margin-top:12px">${r.st.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <div class="xs dim" style="text-align:center">КБЖУ примерные: зависят от продуктов и порции</div>`;
+  <button class="btn" onclick="eatRecipe('${r.id}')">🍽 Съел порцию, добавить в КБЖУ</button>
+  <div class="xs dim" style="text-align:center;margin-top:10px">КБЖУ примерные: зависят от продуктов и порции</div>`;
 }
 function vProducts(){
   const q=foodQ.trim().toLowerCase();
@@ -905,6 +908,141 @@ async function sendLink(){
   closeSheet(); haptic('ok'); toast('Отправил, специалист проверит и привяжет записи');
   try{ await api('link',{studio:window._lst, date:d, time:t}); }catch(e){}
 }
+
+
+/* ============================== КБЖУ: цель, норма, дневник ============================== */
+const KB_GOALS = [
+  { id:'belly', e:'🔥', t:'Убрать живот и лишний жир', d:'Плавное снижение веса без голода', adj:-0.2, p:1.8 },
+  { id:'dry',   e:'💎', t:'Сухое рельефное тело', d:'Видно мышцы, минимум жира', adj:-0.15, p:2.0 },
+  { id:'fit',   e:'⚡️', t:'Подтянутый спортивный вид', d:'Чуть меньше жира, чуть больше мышц', adj:-0.1, p:1.8 },
+  { id:'mass',  e:'💪', t:'Набрать мышцы', d:'Плечи, грудь, руки, без лишнего жира', adj:0.1, p:1.8 },
+  { id:'keep',  e:'🧭', t:'Держать форму', d:'Есть сколько нужно и не набирать', adj:0, p:1.6 }
+];
+const KB_ACT = [['Сидячая работа, без спорта',1.2],['1–2 тренировки в неделю',1.375],['3–4 тренировки в неделю',1.55],['Каждый день спорт или физическая работа',1.725]];
+let KB = { prof:null, days:{} }, kbDay=null, kbQuiz=null, kbAdd=null, kbLoaded=false;
+const kbToday = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function kbStoreGet(key, cb){
+  try{ if(tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')){ tg.CloudStorage.getItem(key,(e,v)=>{ if(e||v==null||v===''){ try{ v=localStorage.getItem(key); }catch(x){} } cb(v); }); return; } }catch(e){}
+  let v=null; try{ v=localStorage.getItem(key); }catch(e){} cb(v);
+}
+function kbStoreSet(key, val){
+  try{ localStorage.setItem(key, val); }catch(e){}
+  try{ if(tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) tg.CloudStorage.setItem(key, val, ()=>{}); }catch(e){}
+}
+function kbLoad(){
+  if(kbLoaded) return; kbLoaded=true; kbDay=kbToday();
+  kbStoreGet('kb_prof', v=>{ try{ KB.prof=v?JSON.parse(v):null; }catch(e){} kbLoadDay(kbDay); });
+}
+function kbLoadDay(d){ kbStoreGet('kb_'+d, v=>{ try{ KB.days[d]=v?JSON.parse(v):[]; }catch(e){ KB.days[d]=[]; } if(page==='food'&&foodTab==='diary') render(); }); }
+function kbSaveDay(d){ kbStoreSet('kb_'+d, JSON.stringify(KB.days[d]||[])); }
+function kbNorm(pr){
+  const bmr = 10*pr.w + 6.25*pr.h - 5*pr.a + 5;
+  const g = KB_GOALS.find(x=>x.id===pr.goal) || KB_GOALS[4];
+  let kcal = Math.round(bmr*pr.act*(1+g.adj)/10)*10;
+  kcal = Math.max(kcal, Math.round(bmr*1.1/10)*10, 1500);
+  const p = Math.round(g.p*pr.w), f = Math.round(Math.max(0.8*pr.w, kcal*0.25/9));
+  const c = Math.max(50, Math.round((kcal - p*4 - f*9)/4));
+  return { kcal:kcal, p:p, f:f, c:c, g:g };
+}
+function kbSum(list){ return list.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0}); }
+function kbShift(n){ const d=new Date(kbDay+'T12:00:00'); d.setDate(d.getDate()+n); const t=kbToday(); let s=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); if(s>t) s=t; kbDay=s; if(!KB.days[s]) kbLoadDay(s); render(); }
+function vDiary(){
+  kbLoad();
+  if(kbQuiz) return vKbQuiz();
+  if(!KB.prof) return `<div class="card result-hero fade"><span style="font-size:36px">🎯</span><h3 style="margin:8px 0 4px;font-size:19px">Каким вы хотите себя видеть?</h3>
+    <div class="mute small">Ответьте на 5 вопросов, и я посчитаю вашу норму калорий, белков, жиров и углеводов. Потом просто отмечайте, что съели, а я покажу, сколько осталось</div>
+    <button class="btn" style="margin-top:16px" onclick="kbStart()">Начать</button></div>`;
+  const N=kbNorm(KB.prof), list=KB.days[kbDay]||[], S0=kbSum(list), left=N.kcal-S0.k;
+  const pct=Math.min(1,S0.k/N.kcal), R=52, C=2*Math.PI*R;
+  const bar=(name,v,max,col)=>`<div style="margin-top:12px"><div class="row between small"><span>${name}</span><span class="mute">${Math.round(v)} / ${max} г</span></div>
+    <div style="height:8px;border-radius:5px;background:var(--card2);margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.min(100,v/max*100)}%;background:${v>max*1.1?'var(--warn)':col};border-radius:5px"></div></div></div>`;
+  const isT = kbDay===kbToday(), dd=new Date(kbDay+'T12:00:00');
+  let tip='';
+  if(isT && S0.k>0){
+    if(N.p-S0.p>=25) tip='Доберите белок: ещё '+Math.round(N.p-S0.p)+' г. Например, творог 0% 200 г (34 г белка) или куриная грудка 150 г (36 г)';
+    else if(left<0) tip='Сегодня больше нормы на '+(-left)+' ккал. Ничего страшного, завтра просто держитесь плана';
+    else if(left<250) tip='Почти в норме. Если голодно, лучше овощи или кефир';
+  }
+  return `<div class="row between" style="margin-bottom:12px"><button class="chip" onclick="kbShift(-1)">‹</button>
+    <b>${isT?'Сегодня':dd.getDate()+' '+MON[dd.getMonth()]}</b><button class="chip" onclick="kbShift(1)" ${isT?'style="opacity:.3"':''}>›</button></div>
+  <div class="card"><div class="row" style="gap:18px">
+    <div style="position:relative;width:128px;height:128px;flex:none"><svg width="128" height="128" style="transform:rotate(-90deg)"><circle cx="64" cy="64" r="${R}" fill="none" stroke="var(--card2)" stroke-width="12"/>
+      <circle cx="64" cy="64" r="${R}" fill="none" stroke="${left<0?'var(--warn)':'var(--lime)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .6s"/></svg>
+      <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1"><div><b style="font-size:26px">${Math.abs(left)}</b><div class="mute" style="font-size:10px;margin-top:2px">${left>=0?'ккал<br>осталось':'ккал<br>сверх нормы'}</div></div></div></div>
+    <div style="flex:1"><div class="xs dim">НОРМА</div><b style="font-size:22px">${N.kcal} ккал</b><div class="xs mute" style="margin-top:2px">съедено ${Math.round(S0.k)}</div>
+      <div class="pill lime" style="margin-top:10px;padding:4px 10px">${N.g.e} ${N.g.t}</div></div></div>
+    ${bar('Белки',S0.p,N.p,'#5fd0ff')}${bar('Жиры',S0.f,N.f,'#ffb648')}${bar('Углеводы',S0.c,N.c,'#c6f432')}</div>
+  ${tip?`<div class="card tip tight"><span class="e">💡</span><div class="small" style="padding-top:3px">${tip}</div></div>`:''}
+  <button class="btn" onclick="kbOpenAdd()">＋ Добавить еду</button>
+  ${list.length?`<h2>Что съели</h2><div class="card" style="padding:4px 16px">${list.map((x,i)=>`<div class="row" style="padding:11px 0;border-bottom:1px solid var(--line);gap:10px">
+     <div style="flex:1"><div class="small">${esc(x.n)}</div><div class="xs mute">${esc(x.q)} · Б ${Math.round(x.p)} · Ж ${Math.round(x.f)} · У ${Math.round(x.c)}</div></div>
+     <b>${Math.round(x.k)}</b><button class="chip" style="padding:6px 10px" onclick="kbDel(${i})">✕</button></div>`).join('')}</div>`:`<div class="mute small" style="text-align:center;margin:18px 0">Пока пусто. Добавьте первый приём пищи</div>`}
+  <button class="btn ghost" style="margin-top:14px" onclick="kbStart()">Изменить цель и данные</button>
+  <div class="xs dim" style="text-align:center;margin-top:10px">Расчёт примерный, по формуле Миффлина–Сан Жеора</div>`;
+}
+function kbDel(i){ const l=KB.days[kbDay]||[]; l.splice(i,1); kbSaveDay(kbDay); haptic('sel'); render(); }
+function kbPush(item){ const d=kbDay||kbToday(); KB.days[d]=KB.days[d]||[]; KB.days[d].push(item); kbSaveDay(d); haptic('ok'); }
+function eatRecipe(id){ kbLoad(); const r=RECIPES.find(x=>x.id===id); if(!r) return; kbDay=kbToday();
+  kbPush({ n:r.t, q:'1 порция', k:r.k, p:r.p, f:r.f, c:r.c }); toast('Добавил в КБЖУ'); }
+/* --- опрос --- */
+function kbStart(){ const pr=KB.prof||{}; kbQuiz={ i:0, a:{ goal:pr.goal||'', a:pr.a||'', h:pr.h||'', w:pr.w||'', act:pr.act||'' } }; render(); window.scrollTo(0,0); }
+function vKbQuiz(){
+  const q=kbQuiz, a=q.a, n=4;
+  const head=`<button class="back" onclick="kbQuizBack()">‹ Назад</button><div class="xs dim">Вопрос ${q.i+1} из ${n}</div>
+   <div style="height:4px;background:var(--card2);border-radius:3px;margin:8px 0 18px"><div style="height:100%;width:${(q.i+1)/n*100}%;background:var(--lime);border-radius:3px"></div></div>`;
+  const inp=(id,ph,v)=>`<input id="${id}" type="number" inputmode="numeric" placeholder="${ph}" value="${v||''}" style="width:100%;margin-top:10px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:20px;font-weight:700">`;
+  if(q.i===0) return head+`<h1 style="font-size:24px">Каким вы хотите себя видеть?</h1><div class="mute small" style="margin:6px 0 14px">Выберите, что ближе всего</div>`+
+    KB_GOALS.map(g=>`<button class="card tip" style="width:100%;text-align:left;${a.goal===g.id?'border:1.5px solid var(--lime)':''}" onclick="kbQuiz.a.goal='${g.id}';kbQuiz.i=1;haptic('sel');render()"><span class="e">${g.e}</span><div><b>${g.t}</b><div class="xs mute" style="margin-top:2px">${g.d}</div></div></button>`).join('');
+  if(q.i===1) return head+`<h1 style="font-size:24px">Немного о вас</h1><div class="mute small" style="margin:6px 0 6px">Нужно для расчёта нормы, никто кроме вас это не видит</div>
+    <div class="xs dim" style="margin-top:12px">ВОЗРАСТ, ЛЕТ</div>${inp('kba','например, 32',a.a)}
+    <div class="xs dim" style="margin-top:14px">РОСТ, СМ</div>${inp('kbh','например, 180',a.h)}
+    <button class="btn" style="margin-top:20px" onclick="kbNext1()">Дальше</button>`;
+  if(q.i===2) return head+`<h1 style="font-size:24px">Ваш вес сейчас</h1><div class="mute small" style="margin:6px 0 6px">Только для расчёта, в приложении он не показывается</div>
+    <div class="xs dim" style="margin-top:12px">ВЕС, КГ</div>${inp('kbw','например, 88',a.w)}
+    <button class="btn" style="margin-top:20px" onclick="kbNext2()">Дальше</button>`;
+  return head+`<h1 style="font-size:24px">Сколько вы двигаетесь?</h1><div class="mute small" style="margin:6px 0 14px">Обычная неделя</div>`+
+    KB_ACT.map(x=>`<button class="card tip" style="width:100%;text-align:left;${a.act===x[1]?'border:1.5px solid var(--lime)':''}" onclick="kbFinish(${x[1]})"><div><b>${x[0]}</b></div></button>`).join('');
+}
+function kbQuizBack(){ if(kbQuiz.i>0){ kbQuiz.i--; render(); } else { kbQuiz=null; render(); } }
+function kbNext1(){ const a=Number($('#kba').value), h=Number($('#kbh').value);
+  if(!(a>=14&&a<=90)){ toast('Укажите возраст'); return; } if(!(h>=140&&h<=220)){ toast('Укажите рост в сантиметрах'); return; }
+  kbQuiz.a.a=a; kbQuiz.a.h=h; kbQuiz.i=2; render(); }
+function kbNext2(){ const w=Number(String($('#kbw').value).replace(',','.'));
+  if(!(w>=40&&w<=250)){ toast('Укажите вес в килограммах'); return; } kbQuiz.a.w=w; kbQuiz.i=3; render(); }
+function kbFinish(act){ const a=kbQuiz.a; a.act=act; KB.prof={ goal:a.goal||'keep', a:a.a, h:a.h, w:a.w, act:act }; kbStoreSet('kb_prof', JSON.stringify(KB.prof));
+  kbQuiz=null; foodTab='diary'; haptic('ok'); render(); window.scrollTo(0,0); toast('Норма посчитана'); }
+/* --- добавление еды --- */
+function kbOpenAdd(){ kbAdd={ q:'', pick:null }; kbAddRender(); }
+function kbItems(){ const out=[]; Object.keys(FOODS).forEach(c=>FOODS[c].forEach(x=>out.push({ n:x[0], k:x[1], p:x[2], f:x[3], c:x[4], per:100 })));
+  RECIPES.forEach(r=>out.push({ n:r.e+' '+r.t, k:r.k, p:r.p, f:r.f, c:r.c, portion:true })); return out; }
+function kbAddRender(){
+  const st=kbAdd, fld='width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:17px';
+  if(st.pick){ const it=st.pick;
+    return sheet(`<h3>${esc(it.n)}</h3><div class="mute small" style="margin-top:4px">${it.portion?'на порцию':it.custom?'ваш продукт':'на 100 г'}: ${it.k} ккал · Б ${it.p} · Ж ${it.f} · У ${it.c}</div>
+      <div class="xs dim" style="margin-top:16px">${it.portion?'СКОЛЬКО ПОРЦИЙ':'СКОЛЬКО ГРАММ'}</div>
+      <input id="kbq" type="number" inputmode="decimal" value="${it.portion?1:it.n.indexOf('1 шт')>=0?55:150}" style="${fld};margin-top:8px;font-size:22px;font-weight:700">
+      ${it.portion?'':`<div class="chips" style="margin-top:10px">${[50,100,150,200,300].map(g=>`<button class="chip" onclick="$('#kbq').value=${g}">${g} г</button>`).join('')}</div>`}
+      <button class="btn" style="margin-top:18px" onclick="kbAddPicked()">Добавить</button>`); }
+  if(st.custom) return sheet(`<h3>Свой продукт или блюдо</h3><div class="mute small" style="margin-top:4px">Перепишите с упаковки или из ресторанного меню, на всю съеденную порцию</div>
+      <input id="kcn" placeholder="Название" style="${fld};margin-top:14px">
+      <div class="grid2" style="margin-top:10px">${[['kck','Ккал'],['kcp','Белки, г'],['kcf','Жиры, г'],['kcc','Углеводы, г']].map(x=>`<input id="${x[0]}" type="number" inputmode="decimal" placeholder="${x[1]}" style="${fld}">`).join('')}</div>
+      <button class="btn" style="margin-top:18px" onclick="kbAddCustom()">Добавить</button>`);
+  const q=st.q.trim().toLowerCase(), all=kbItems();
+  const rows=(q?all.filter(x=>x.n.toLowerCase().indexOf(q)>=0):all.filter(x=>x.portion).concat(all.filter(x=>!x.portion).slice(0,12))).slice(0,30);
+  window._kbRows=rows;
+  sheet(`<h3>Что вы съели?</h3><input id="kbs" value="${esc(st.q)}" placeholder="🔎  Продукт или блюдо" oninput="kbAdd.q=this.value;clearTimeout(window._kbt);window._kbt=setTimeout(()=>{kbAddRender();const i=$('#kbs');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)" style="${fld};margin-top:12px">
+    <div style="max-height:46vh;overflow:auto;margin-top:10px">${rows.map((x,i)=>`<button class="row" style="width:100%;padding:11px 2px;border-bottom:1px solid var(--line);gap:10px;text-align:left" onclick="kbAdd.pick=window._kbRows[${i}];kbAddRender()">
+      <span class="small" style="flex:1">${esc(x.n)}</span><span class="xs mute">${x.k} ккал${x.portion?' / порция':' / 100 г'}</span></button>`).join('')||'<div class="mute small" style="padding:14px 0">Ничего не нашёл. Добавьте свой продукт 👇</div>'}</div>
+    <button class="btn ghost" style="margin-top:12px" onclick="kbAdd.custom=true;kbAddRender()">✍️ Свой продукт или блюдо</button>`);
+}
+function kbAddPicked(){ const it=kbAdd.pick, v=Number(String($('#kbq').value).replace(',','.'));
+  if(!(v>0)){ toast('Укажите количество'); return; }
+  const m=it.portion?v:v/100;
+  kbPush({ n:it.n.replace(/^\S+\s/, it.portion?'':'$&').replace(/ \(1 шт ≈ 55 г\)/,''), q:it.portion?(v+' порц.'):(v+' г'), k:it.k*m, p:it.p*m, f:it.f*m, c:it.c*m });
+  closeSheet(); kbAdd=null; render(); toast('Добавил'); }
+function kbAddCustom(){ const n=($('#kcn').value||'').trim(), num=id=>Number(String($('#'+id).value||0).replace(',','.'))||0;
+  const k=num('kck'); if(!n||!(k>0)){ toast('Напишите название и калории'); return; }
+  kbPush({ n:n, q:'порция', k:k, p:num('kcp'), f:num('kcf'), c:num('kcc') }); closeSheet(); kbAdd=null; render(); toast('Добавил'); }
 
 /* ============================== ШТОРКА ============================== */
 function sheet(html){ $('#sheet').innerHTML='<div class="grab"></div>'+html; $('#sheetBg').style.display='block'; requestAnimationFrame(()=>{ $('#sheet').classList.add('open'); $('#sheetBg').classList.add('open'); }); }
