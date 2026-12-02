@@ -363,6 +363,9 @@ async function api(a, d){
 function demoApi(a, d){
   return new Promise(res => setTimeout(() => {
     if (a==='me') return res(demoData());
+    if (a==='slots') return res({ studio:'Москва', proc:d.proc||'Кави + Емс', min:120, procs:[{name:'Кави + Емс',min:120,price:10900},{name:'Кави',min:90,price:5900},{name:'Крио',min:90,price:8900}],
+      days:[1,2,3,5,6,8,9].map(i=>({ date:today_(i), slots:['09:00','11:30','14:00','17:30','19:00','20:30'].slice(i%3) })) });
+    if (a==='selfbook') return res({ ok:true, date:d.date, time:d.time, proc:d.proc, studio:'Москва' });
     res({ ok:true });
   }, a==='me'?350:150));
 }
@@ -1367,6 +1370,7 @@ function suggestDate(){ const c=S.client, cat=book&&book.cat, iv=(S.intervals||{
 function vBook(){
   if(!book){ if(!S.client){ page='home'; return vHome(); } book={ cat:null, days:[], time:null, comment:'', reschedule:false, next:false, wait:false, done:false }; }
   const b=book, c=S.client;
+  if(!b.reschedule && !b.manual && c && c.last && (!c.next || (b.self&&b.self.done))) return vSelf();
   if(b.done) return `<div style="text-align:center;padding:40px 10px" class="fade"><div style="font-size:64px">✅</div><h1 style="margin:14px 0 8px">Заявка у меня</h1>
     <div class="mute">Подберу время и напишу вам в Telegram${inWork()?' в ближайшие минуты':' утром, с 9:00'}</div>
     <button class="btn" style="margin-top:26px" onclick="go('home')">На главную</button><button class="btn ghost" style="margin-top:10px" onclick="openChat('${specialistChat()}')">Написать специалисту</button></div>`;
@@ -1380,10 +1384,49 @@ function vBook(){
   <h3>Комментарий</h3><textarea style="margin:10px 0 14px" placeholder="Например: после 19:00 или зона — живот" oninput="book.comment=this.value">${esc(b.comment)}</textarea>
   <div class="card row between"><div><b>Если освободится раньше</b><div class="xs mute">Напишу первым, когда появится окно</div></div><button class="toggle ${b.wait?'on':''}" onclick="book.wait=!book.wait;this.classList.toggle('on',book.wait);haptic('sel')"></button></div>
   <button class="btn" ${b.cat&&b.days.length?'':'disabled'} onclick="sendBook()">Отправить заявку</button>
+  ${!b.reschedule&&c&&c.last&&!c.next?`<button class="btn ghost" style="margin-top:10px" onclick="book.manual=false;render()">‹ Выбрать время самому</button>`:''}
   <div class="xs dim" style="text-align:center;margin-top:10px">Это не бронь: специалист подтвердит время в переписке</div>`;
 }
 function toggleDay(d){ const a=book.days, i=a.indexOf(d); i>=0?a.splice(i,1):a.push(d); haptic('sel'); render(); }
 function inWork(){ const h=new Date().getHours(); return h>=9; }
+/* --- самозапись для повторных клиентов --- */
+function vSelf(){
+  const b=book, st=b.self=b.self||{};
+  if(st.done) return `<div style="text-align:center;padding:40px 10px" class="fade"><div style="font-size:64px">✅</div><h1 style="margin:14px 0 8px">Вы записаны</h1>
+    <div style="font-size:18px;font-weight:700">${esc(human(st.done.date))}, ${esc(st.done.time)}</div><div class="mute" style="margin-top:6px">${esc(st.done.proc)} · ${esc(st.done.studio)}</div>
+    <div class="mute small" style="margin-top:14px">Накануне пришлю напоминание в Telegram</div>
+    <button class="btn" style="margin-top:26px" onclick="go('home')">На главную</button></div>`;
+  if(!st.data && !st.loading && !st.err) selfLoad();
+  const head=`<button class="back" onclick="go('home')">‹ Назад</button><h1>Запись</h1>`;
+  if(st.err) return head+`<div class="card"><div class="small">Не получилось загрузить свободное время</div><button class="btn sm" style="margin-top:12px" onclick="book.self={};render()">Попробовать ещё раз</button></div>
+    <button class="btn ghost" onclick="book.manual=true;render()">Оставить заявку, подберу время сам</button>`;
+  if(!st.data) return head+`<div class="mute" style="margin:30px 0;text-align:center">Смотрю свободное время…</div>`;
+  const D=st.data, sd=suggestDate();
+  if(!D.procs.length) { book.manual=true; return vBook(); }
+  const days=D.days, day=days.find(x=>x.date===st.day)||null;
+  return head+`<div class="mute" style="margin:4px 0 14px">📍 ${esc(D.studio)} · выберите свободное время, запишу сразу</div>
+  ${sd?`<div class="card tight row" style="border:1px solid rgba(198,244,50,.25)"><span style="font-size:22px">📅</span><div class="small">${sd==='now'?'По протоколу следующую процедуру <b>пора делать уже сейчас</b>':'По протоколу следующую лучше сделать около <b>'+human(sd).toLowerCase()+'</b>'}</div></div>`:''}
+  <h3 style="margin-top:6px">Процедура</h3><div class="chips" style="margin:10px 0 18px;flex-wrap:wrap">${D.procs.map((p,i)=>`<button class="chip ${D.proc===p.name?'on':''}" onclick="selfProc(${i})">${esc(p.name)} · ${p.min} мин</button>`).join('')}</div>
+  ${st.loading?`<div class="mute" style="margin:20px 0;text-align:center">Обновляю окна…</div>`:days.length?`
+  <h3>День</h3><div class="chips" style="margin:10px -20px 18px;padding:0 20px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${days.map(x=>{const dd=pd(x.date); return `<button class="chip ${st.day===x.date?'on':''}" style="flex:none;text-align:center;line-height:1.25" onclick="book.self.day='${x.date}';book.self.time=null;haptic('sel');render()">${WD[dd.getDay()]}<br><b>${dd.getDate()}</b></button>`;}).join('')}</div>
+  ${day?`<h3>Время</h3><div class="chips" style="margin:10px 0 18px;flex-wrap:wrap">${day.slots.map(t=>`<button class="chip ${st.time===t?'on':''}" onclick="book.self.time='${t}';haptic('sel');render()">${t}</button>`).join('')}</div>`:'<div class="mute small" style="margin-bottom:18px">Выберите день, покажу свободное время</div>'}
+  <button class="btn" ${st.day&&st.time&&!st.sending?'':'disabled'} onclick="selfSend()">${st.sending?'Записываю…':st.day&&st.time?'Записаться на '+human(st.day).toLowerCase()+', '+st.time:'Записаться'}</button>`
+  :`<div class="card small">На ближайшие две недели свободного времени под эту процедуру нет</div>`}
+  <button class="btn ghost" style="margin-top:10px" onclick="book.manual=true;render()">Нет удобного времени? Оставить заявку</button>
+  <div class="xs dim" style="text-align:center;margin-top:10px">Запись сразу попадает в расписание мастера</div>`;
+}
+async function selfLoad(proc){ const st=book.self; st.loading=true; st.day=null; st.time=null;
+  try{ const r=await api('slots',{ proc:proc||'' }); if(!book||book.self!==st) return; st.data=r; st.err=false;
+    if(r.days&&r.days.length){ const sd=suggestDate(); const pick=sd&&sd!=='now'?r.days.find(x=>x.date>=sd):null; st.day=(pick||r.days[0]).date; } }
+  catch(e){ if(/not repeat|has next/.test(String(e&&e.message))) book.manual=true; else st.err=true; }
+  st.loading=false; if(page==='book') render(); }
+function selfProc(i){ const st=book.self, p=st.data.procs[i]; if(st.data.proc===p.name) return; st.data.proc=p.name; haptic('sel'); selfLoad(p.name); render(); }
+async function selfSend(){ const st=book.self; st.sending=true; haptic('medium'); render();
+  try{ const r=await api('selfbook',{ date:st.day, time:st.time, proc:st.data.proc });
+    if(r.taken){ st.sending=false; toast('Это время только что заняли, выберите другое'); selfLoad(st.data.proc); return; }
+    st.done=r; S.client.next={ date:r.date, time:r.time, proc:r.proc, confirmed:false }; haptic('ok'); confetti(); }
+  catch(e){ toast('Не получилось записать, попробуйте ещё раз'); }
+  st.sending=false; render(); }
 async function sendBook(){ const b=book; haptic('medium');
   try{ await api('book',{ cat:b.cat, proc:(procBy(b.cat)||{}).name, days:b.days, time:b.time, comment:b.comment, reschedule:b.reschedule, next:b.next, wait:b.wait, current:S.client&&S.client.next?S.client.next:null });
     b.done=true; haptic('ok'); confetti(); render(); }
