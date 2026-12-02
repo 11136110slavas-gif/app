@@ -363,7 +363,7 @@ async function api(a, d){
 function demoApi(a, d){
   return new Promise(res => setTimeout(() => {
     if (a==='me') return res(demoData());
-    if (a==='slots') return res({ studio:'Москва', proc:d.proc||'Кави + Емс', min:120, procs:[{name:'Кави + Емс',min:120,price:10900},{name:'Кави',min:90,price:5900},{name:'Крио',min:90,price:8900}],
+    if (a==='slots') return res({ studio:'Москва', proc:d.proc||'Кави + Емс', min:120, procs:[{name:'Кави + Емс',min:120,price:10900,cat:'Кави',mine:true},{name:'Кави',min:90,price:5900,cat:'Кави',mine:true},{name:'Крио',min:90,price:8900,cat:'Крио',mine:false},{name:'ЛЭ подмышки',min:20,price:1900,cat:'ЛЭ',mine:false},{name:'SMAS лицо',min:90,price:19900,cat:'SMAS',mine:false}],
       days:[1,2,3,5,6,8,9].map(i=>({ date:today_(i), slots:['09:00','11:30','14:00','17:30','19:00','20:30'].slice(i%3) })) });
     if (a==='selfbook') return res({ ok:true, date:d.date, time:d.time, proc:d.proc, studio:'Москва' });
     res({ ok:true });
@@ -1406,7 +1406,7 @@ function vSelf(){
   const days=D.days, day=days.find(x=>x.date===st.day)||null;
   return head+`<div class="mute" style="margin:4px 0 14px">📍 ${esc(D.studio)} · выберите свободное время, запишу сразу</div>
   ${sd?`<div class="card tight row" style="border:1px solid rgba(198,244,50,.25)"><span style="font-size:22px">📅</span><div class="small">${sd==='now'?'По протоколу следующую процедуру <b>пора делать уже сейчас</b>':'По протоколу следующую лучше сделать около <b>'+human(sd).toLowerCase()+'</b>'}</div></div>`:''}
-  <h3 style="margin-top:6px">Процедура</h3><div class="chips" style="margin:10px 0 18px;flex-wrap:wrap">${D.procs.map((p,i)=>`<button class="chip ${D.proc===p.name?'on':''}" onclick="selfProc(${i})">${esc(p.name)} · ${p.min} мин</button>`).join('')}</div>
+  <h3 style="margin-top:6px">Процедура</h3><div class="chips" style="margin:10px 0 18px;flex-wrap:wrap">${D.procs.map((p,i)=>p.mine!==false||D.proc===p.name?`<button class="chip ${D.proc===p.name?'on':''}" onclick="selfProc(${i})">${esc(p.name)} · ${p.min} мин</button>`:'').join('')}${D.procs.some(p=>p.mine===false)?`<button class="chip" style="border:1px dashed var(--line)" onclick="selfAll()">＋ Другая процедура</button>`:''}</div>
   ${st.loading?`<div class="mute" style="margin:20px 0;text-align:center">Обновляю окна…</div>`:days.length?`
   <h3>День</h3><div class="chips" style="margin:10px -20px 18px;padding:0 20px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${days.map(x=>{const dd=pd(x.date); return `<button class="chip ${st.day===x.date?'on':''}" style="flex:none;text-align:center;line-height:1.25" onclick="book.self.day='${x.date}';book.self.time=null;haptic('sel');render()">${WD[dd.getDay()]}<br><b>${dd.getDate()}</b></button>`;}).join('')}</div>
   ${day?`<h3>Время</h3><div class="chips" style="margin:10px 0 18px;flex-wrap:wrap">${day.slots.map(t=>`<button class="chip ${st.time===t?'on':''}" onclick="book.self.time='${t}';haptic('sel');render()">${t}</button>`).join('')}</div>`:'<div class="mute small" style="margin-bottom:18px">Выберите день, покажу свободное время</div>'}
@@ -1416,10 +1416,15 @@ function vSelf(){
   <div class="xs dim" style="text-align:center;margin-top:10px">Запись сразу попадает в расписание мастера</div>`;
 }
 async function selfLoad(proc){ const st=book.self; st.loading=true; st.day=null; st.time=null;
-  try{ const r=await api('slots',{ proc:proc||'' }); if(!book||book.self!==st) return; st.data=r; st.err=false;
+  try{ const r=await api('slots',{ proc:proc||'', cat:proc?'':(book.cat||'') }); if(!book||book.self!==st) return; st.data=r; st.err=false;
     if(r.days&&r.days.length){ const sd=suggestDate(); const pick=sd&&sd!=='now'?r.days.find(x=>x.date>=sd):null; st.day=(pick||r.days[0]).date; } }
   catch(e){ if(/not repeat|has next/.test(String(e&&e.message))) book.manual=true; else st.err=true; }
   st.loading=false; if(page==='book') render(); }
+function selfAll(){ const D=book.self.data, groups={};
+  D.procs.forEach((p,i)=>{ const g=p.cat||'Другое'; (groups[g]=groups[g]||[]).push([p,i]); });
+  sheet(`<h3>Все процедуры</h3><div class="mute small" style="margin-top:4px">Выберите процедуру, покажу свободное время</div>
+    <div style="max-height:60vh;overflow:auto;margin-top:12px">${Object.keys(groups).map(g=>`<div class="xs dim" style="margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em">${esc(g)}</div>`+
+    groups[g].map(([p,i])=>`<button class="row" style="width:100%;padding:11px 2px;border-bottom:1px solid var(--line);gap:10px;text-align:left" onclick="closeSheet();selfProc(${i})"><span class="small" style="flex:1">${esc(p.name)}${p.mine?' ⭐':''}</span><span class="xs mute" style="text-align:right">${p.min} мин${p.price?'<br>'+money(p.price):''}</span></button>`).join('')).join('')}</div>`); }
 function selfProc(i){ const st=book.self, p=st.data.procs[i]; if(st.data.proc===p.name) return; st.data.proc=p.name; haptic('sel'); selfLoad(p.name); render(); }
 async function selfSend(){ const st=book.self; st.sending=true; haptic('medium'); render();
   try{ const r=await api('selfbook',{ date:st.day, time:st.time, proc:st.data.proc });
