@@ -60,7 +60,7 @@ summary{font-weight:600;cursor:pointer}
 /* ================= НАСТРОЙКИ =================
    SCRIPT_URL — ссылка веб-приложения Apps Script (таблица «Тесты сотрудников»).
    Пока пусто — результаты сохраняются только на телефоне сотрудника. */
-const CONFIG={SCRIPT_URL:"",OWNER_PIN:"7777",VERSION:"2.1"};
+const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",OWNER_PIN:"7777",VERSION:"2.2"};
 
 /* ================= БАЗА ЗНАНИЙ =================
    role: a — админы, m — мастера, all — все */
@@ -470,6 +470,9 @@ const tg=window.Telegram&&Telegram.WebApp; try{tg&&tg.ready();tg&&tg.expand();tg
 const S={get(k,d){try{return JSON.parse(localStorage.getItem("kt_"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("kt_"+k,JSON.stringify(v))}catch(e){}}};
 let user=S.get("user",null), page="home", cur=null;
 const roleName={a:"Администратор",m:"Мастер"};
+const msk=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
+const tgId=()=>{try{return tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||null}catch(e){return null}};
+function post(o){if(!CONFIG.SCRIPT_URL)return;try{fetch(CONFIG.SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({tgId:tgId(),name:user&&user.name,role:user&&roleName[user.role],city:user&&user.city},o))})}catch(e){}}
 const mine=x=>x.role==="all"||x.r==="all"||x.role===user.role||x.r===user.role;
 function week(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-W"+String(Math.ceil(((t-y)/864e5+1)/7)).padStart(2,"0")}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -482,7 +485,7 @@ function login(){
  <div class="grid" style="margin-top:8px"><button class="btn" onclick="setRole('a')">Я админ</button><button class="btn" onclick="setRole('m')">Я мастер</button></div></div>`;
  const tn=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user; if(tn)$("#nm").value=tn.first_name||"";
 }
-function setRole(r){const n=$("#nm").value.trim();if(!n){alert("Введите имя");return}user={name:n,role:r,city:$("#ct").value};S.set("user",user);$("#nav").style.display="flex";go("home")}
+function setRole(r){const n=$("#nm").value.trim();if(!n){alert("Введите имя");return}user={name:n,role:r,city:$("#ct").value};S.set("user",user);post({type:"reg"});$("#nav").style.display="flex";go("home")}
 
 function go(p){page=p;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));render();window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
@@ -550,7 +553,7 @@ function finish(){
  ${cur.wrong.length?`<h2>Ошибки — повторить</h2>`+cur.wrong.map(w=>`<div class="card">${esc(w)}</div>`).join(""):""}
  <button class="btn ghost" onclick="go('tests')">Готово</button>`;
 }
-function send(r){if(!CONFIG.SCRIPT_URL)return;try{fetch(CONFIG.SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(r)})}catch(e){}}
+function send(r){post(Object.assign({type:"test"},r))}
 function me(){
  app.innerHTML=`<h1>Профиль</h1><div class="card"><b>${esc(user.name)}</b><br><span class="mut">${roleName[user.role]} · ${esc(user.city)}</span></div>
  <button class="btn ghost" onclick="if(confirm('Сменить имя/роль?')){localStorage.removeItem('kt_user');user=null;render()}">Сменить имя или роль</button>
@@ -570,11 +573,13 @@ close:["Все визиты отмечены в журнале (статус, с
 gen:["Все поверхности протёрты дезинфекцией","Стеклянные поверхности и зеркала вымыты","Полки протёрты от пыли","Аппараты очищены и вымыты снаружи, манипулы и кабели протёрты","Кушетка проверена и протёрта, грязная настилка забрана в стирку","Пол вымыт, включая под кушеткой и аппаратами","Расходники пополнены","Чего не хватает — записано в список и передано Ире","Мусорные корзины вымыты","Холодильник/шкаф с препаратами проверен: сроки годности"],
 visit:["Встретил, представился, назвал клиента по имени","Проводил до кабинета, познакомился","Выяснил задачу и срок результата","Проверил противопоказания","Осмотрел зону, дал рекомендацию","Во время процедуры рассказал о процедуре","Рассказал о воде, питании и жиросжигателях","Предложил абонемент","Клиент вытянул подарок из коробочки — выдал","Дал водичку в подарок","Ещё раз про абонемент","Записал на следующий раз","Проводил до двери"]};
 const CHECK=CHECKS.adm.concat(CHECKS.open,CHECKS.close,CHECKS.gen,CHECKS.visit);
-function checkHTML(key){const list=CHECKS[key],k="chk_"+key+"_"+new Date().toISOString().slice(0,10),st=S.get(k,{});
+function checkHTML(key){const list=CHECKS[key],k="chk_"+key+"_"+msk(),st=S.get(k,{});
  const done=list.filter((_,i)=>st[i]).length;
- return `<p class="mut">Отмечайте по ходу. Сбрасывается каждый день. Выполнено: <b id="cn">${done}</b> из ${list.length}</p>`+list.map((c,i)=>`<label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0;flex:none" ${st[i]?"checked":""} onchange="const s=S.get('${k}',{});s[${i}]=this.checked;S.set('${k}',s);$('#cn').textContent=Object.values(s).filter(Boolean).length">${c}</label>`).join("")}
+ return `<p class="mut">Отмечайте по ходу. Сбрасывается каждый день. Выполнено: <b id="cn">${done}</b> из ${list.length}</p>`+list.map((c,i)=>`<label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0;flex:none" ${st[i]?"checked":""} onchange="const s=S.get('${k}',{});s[${i}]=this.checked;S.set('${k}',s);$('#cn').textContent=Object.values(s).filter(Boolean).length;sendCheck('${key}',s)">${c}</label>`).join("")}
+function sendCheck(key,s){const l=CHECKS[key];post({type:"check",key,date:msk(),done:l.filter((_,i)=>s[i]).length,total:l.length,left:l.filter((_,i)=>!s[i])})}
 function addCopy(){document.querySelectorAll(".scr").forEach(el=>{const b=document.createElement("button");b.className="chip";b.textContent="📋 Скопировать";b.style.border="0";b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(el.firstChild.textContent.trim());b.textContent="✓ Скопировано"};el.appendChild(document.createElement("br"));el.appendChild(b)})}
 function water(){const kg=+$("#kg").value;$("#wl").innerHTML=kg?`Норма: <b>${(kg*0.03).toFixed(1)} л</b> в день, в день процедуры — <b>${(kg*0.035).toFixed(1)} л</b>`:""}
+if(user)post({type:"reg"});
 render();
 </script>
 </body>
