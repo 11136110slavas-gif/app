@@ -52,6 +52,7 @@ summary{font-weight:600;cursor:pointer}
 <nav id="nav">
 <button data-p="home" class="on"><span>🏠</span>Главная</button>
 <button data-p="kb"><span>📚</span>База</button>
+<button data-p="sched"><span>💼</span>Работа</button>
 <button data-p="cheat"><span>⚡</span>Шпаргалки</button>
 <button data-p="tests"><span>✅</span>Тесты</button>
 <button data-p="me"><span>👤</span>Я</button>
@@ -60,7 +61,7 @@ summary{font-weight:600;cursor:pointer}
 /* ================= НАСТРОЙКИ =================
    SCRIPT_URL — ссылка веб-приложения Apps Script (таблица «Тесты сотрудников»).
    Пока пусто — результаты сохраняются только на телефоне сотрудника. */
-const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",OWNER_PIN:"7777",VERSION:"3.0"};
+const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",OWNER_PIN:"7777",VERSION:"4.1"};
 
 /* ================= БАЗА ЗНАНИЙ =================
    role: a — админы, m — мастера, all — все */
@@ -603,13 +604,14 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.p)
 function render(){
  if(!user)return login();
  $("#who").innerHTML=esc(user.name)+"<br>"+roleName[user.role]+" · "+esc(user.city);
- ({home,kb,cheat,tests,me})[page]();
+ ({home,kb,cheat,tests,me,sched})[page]();
 }
 function home(){
  const res=S.get("res",[]),wk=week(),done=res.find(x=>x.week===wk);
  app.innerHTML=`<h1>Привет, ${esc(user.name)}!</h1><p class="mut">Всё, что нужно для работы — в одном месте.</p>
  <div class="card ${done?"good":"warn"}" style="margin-top:12px">${done?`✅ Тест этой недели пройден: <b>${done.score}%</b>`:`📝 Тест этой недели ещё не пройден`}
  ${done?"":`<button class="btn" onclick="go('tests')">Пройти тест</button>`}</div>
+ <button class="btn ghost" onclick="go('sched')">💼 Моё рабочее место</button>
  <input id="q" placeholder="🔎 Поиск: крио, вода, напоминание…" oninput="search(this.value)">
  <div id="sr"></div>
  <h2>Разделы</h2><div class="grid">
@@ -693,6 +695,107 @@ function checkHTML(key){const list=CHECKS[key],k="chk_"+key+"_"+msk(),st=S.get(k
  const done=list.filter((_,i)=>st[i]).length;
  return `<p class="mut">Отмечайте по ходу. Сбрасывается каждый день. Выполнено: <b id="cn">${done}</b> из ${list.length}</p>`+list.map((c,i)=>`<label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0;flex:none" ${st[i]?"checked":""} onchange="const s=S.get('${k}',{});s[${i}]=this.checked;S.set('${k}',s);$('#cn').textContent=Object.values(s).filter(Boolean).length;sendCheck('${key}',s)">${c}</label>`).join("")}
 function sendCheck(key,s){if(key.startsWith("p_"))return;const l=CHECKS[key];post({type:"check",key,date:msk(),done:l.filter((_,i)=>s[i]).length,total:l.length,left:l.filter((_,i)=>!s[i])})}
+/* ===== ГРАФИК И ЗАПИСЬ ===== */
+const initData=()=>{try{return tg&&tg.initData||""}catch(e){return ""}};
+async function api(params){const u=CONFIG.SCRIPT_URL+"?"+new URLSearchParams(Object.assign({init:initData()},params));const r=await fetch(u);return r.json()}
+function ask(text){return new Promise(r=>{try{if(tg&&tg.showConfirm)return tg.showConfirm(text,r)}catch(e){}r(confirm(text))})}
+let schedCache=null;
+let ME=null;
+const ACCN={"мастер":"Мастер","админ":"Администратор","управляющий":"Управляющая","владелец":"Владелец","ожидает":"Ждёт подтверждения"};
+async function sched(){
+ if(!initData()){app.innerHTML=`<h1>Работа 💼</h1><div class="warn">Рабочее место открывается только из Telegram: откройте приложение через бота @kult_tela_team_bot (кнопка «База знаний»).</div>`;return}
+ app.innerHTML=`<h1>Работа 💼</h1><div id="wk"><p class="mut">Загружаю…</p></div>`;
+ try{ME=await api({a:"me"});}catch(e){$("#wk").innerHTML='<div class="warn">Нет связи. Попробуйте ещё раз</div>';return}
+ if(ME.error){$("#wk").innerHTML=`<div class="warn">${esc(ME.error)}</div>`;return}
+ if(ME.acc==="ожидает"){$("#wk").innerHTML=`<div class="warn">⏳ ${esc(ME.name)}, владелец ещё не подтвердил ваш доступ. Как только подтвердит — придёт сообщение в боте. База знаний и тесты работают уже сейчас.</div>`;return}
+ const tiles=[{k:"__sched",t:"📅 График и записи"},{k:"__book",t:"➕ Записать клиента"}].concat(ME.menu||[]);
+ if(ME.acc==="управляющий"||ME.acc==="владелец")tiles.push({k:"__team",t:"👥 Команда"});
+ $("#wk").innerHTML=`<p class="mut">${esc(ME.name)} · ${ACCN[ME.acc]||ME.acc}</p><div class="grid">${tiles.map(x=>`<div class="card tap" onclick="openW('${x.k}')"><div class="t">${x.t}</div></div>`).join("")}</div>`;
+}
+function backW(){return `<span class="back" onclick="go('sched')">‹ Работа</span>`}
+function openW(k){if(k==="__sched")return schedView();if(k==="__book")return bookForm();if(k==="__team")return teamView();return sheetView(k)}
+function cityPick(fn){return ME&&ME.acc!=="мастер"?`<div style="margin:6px 0">${["Москва","Питер"].map(c=>`<span class="chip ${c===(window._city||"Москва")?"on":""}" onclick="window._city='${c}';${fn}">${c}</span>`).join("")}</div>`:""}
+async function schedView(){
+ app.innerHTML=backW()+`<h1>График 📅</h1><button class="btn" onclick="bookForm()">➕ Записать клиента</button><div id="sc"><p class="mut">Загружаю график…</p></div>`;scrollTo(0,0);
+ try{const d=await api({a:"sched"});
+  if(d.error){$("#sc").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
+  window._bk={};
+  const busy=d.days.filter(x=>x.works||x.bookings.length).length,cnt=d.days.reduce((a,x)=>a+x.bookings.length,0);
+  $("#sc").innerHTML=`<p class="mut">На 2 месяца вперёд: рабочих дней ${busy}, записей ${cnt}. <span class="chip" onclick="window._all=!window._all;schedView()">${window._all?"Скрыть пустые дни":"Показать все дни"}</span></p>`+d.days.map((x,di)=>(!window._all&&!x.today&&!x.works&&!x.bookings.length)?"":`<div class="card ${x.today?"good":""}"><b>${x.today?"Сегодня · ":""}${esc(x.label)}</b> — ${x.works?"✅ "+esc(x.where):'<span class="mut">не в смене</span>'}
+   ${x.bookings.map((b,bi)=>{const id=di+"_"+bi;window._bk[id]=b;return `<div class="opt" style="cursor:default"><b>${esc(b.time)}</b> ${esc(b.proc)}${b.city&&ME.acc!=="мастер"?` <span class="chip">${esc(b.city)}</span>`:""}<br><span class="mut">${esc(b.client)}${b.ok?" · ✓ подтвердил":""}${b.abon?" · аб-т: "+esc(b.abon):""}${b.note?"<br>"+esc(b.note):""}</span>
+    <div id="st${id}" style="margin-top:6px">${b.status?`<span class="chip on">${esc(b.status)}${b.pay?" · "+esc(b.pay):""}</span> `:""}<span class="chip" onclick="stForm('${id}')">✏️ Статус</span></div></div>`}).join("")||(x.works?'<p class="mut">Записей пока нет</p>':"")}</div>`).join("")+`<p class="mut">Данные из журнала, обновляются раз в 5 минут.</p>`;
+ }catch(e){$("#sc").innerHTML='<div class="warn">Не получилось загрузить. Попробуйте ещё раз</div>'}
+}
+function stForm(id){const b=window._bk[id];
+ $("#st"+id).innerHTML=`<select id="ss${id}">${["Состоялся","Отмена","Неявка","Перенос","Болезнь"].map(s=>`<option ${s===b.status?"selected":""}>${s}</option>`).join("")}</select>
+ <select id="sp${id}"><option value="">оплата — не менять</option>${["Наличные","Безнал","Перевод","QR-код","Абонемент","Сертификат","Нал + безнал","Долг","Бесплатно"].map(s=>`<option ${s===b.pay?"selected":""}>${s}</option>`).join("")}</select>
+ <button class="btn" onclick="saveSt('${id}')">Сохранить в журнал</button>`}
+async function saveSt(id){const b=window._bk[id];
+ try{const d=await api({a:"status",city:b.city||"",row:b.row,client:b.client,status:$("#ss"+id).value,pay:$("#sp"+id).value});
+  $("#st"+id).innerHTML=d.ok?`<span class="chip on">✓ ${esc($("#ss"+id)?$("#ss"+id).value:"")} сохранено</span>`:`<div class="warn">${esc(d.error)}</div>`;
+  if(d.ok){b.status=$("#ss"+id)&&$("#ss"+id).value;schedView()}
+ }catch(e){alert("Нет связи")}}
+async function sheetView(k,q){
+ app.innerHTML=backW()+`<div id="sv"><p class="mut">Загружаю…</p></div>`;scrollTo(0,0);
+ try{const d=await api(Object.assign({a:"view",v:k,city:window._city||"Москва"},q||{}));
+  if(d.error){$("#sv").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
+  window._rows=d.rows;window._head=d.head;window._kind=k;
+  $("#sv").innerHTML=`<h1>${esc(d.title)}</h1>${(k==="abon")?cityPick(`sheetView('${k}')`):""}<input placeholder="🔎 Поиск" oninput="drawRows(this.value)"><div id="rw"></div><a class="btn ghost" style="text-align:center;text-decoration:none" href="${d.url}" target="_blank">Открыть в таблице ↗</a>`;
+  drawRows("");
+ }catch(e){$("#sv").innerHTML='<div class="warn">Не получилось загрузить. Попробуйте ещё раз</div>'}
+}
+function drawRows(f){f=(f||"").toLowerCase();const H=window._head,R=window._rows.filter(r=>!f||r.join(" ").toLowerCase().includes(f));
+ if(window._kind==="kom")return $("#rw").innerHTML=R.map((r,i)=>komCard(r,i)).join("")||'<div class="good">Сегодня писать никому не нужно 🎉</div>';
+ if(!H)return $("#rw").innerHTML=`<div class="card"><table>${R.map(r=>`<tr>${r.filter((c,j)=>j<5).map((c,j)=>`<td${j?"":' class="mut"'}>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+ $("#rw").innerHTML=R.slice(0,150).map(r=>`<div class="card"><b>${esc(r[0])} ${esc(r[1]||"")}</b>${r.map((c,j)=>j>1&&c?`<br><span class="mut">${esc(H[j]||"")}:</span> ${esc(c)}`:"").join("")}</div>`).join("")||'<p class="mut">Пусто</p>';
+}
+function komCard(r,i){const nick=(r[3].match(/@([A-Za-z0-9_]{4,})/)||[])[1];window._kom=window._kom||{};window._kom[i]=r;
+ return `<div class="card"><span class="chip ${r[0]==="1"?"on":""}">${r[0]==="1"?"срочно":r[0]==="2"?"важно":"план"}</span> <b>${esc(r[1])}</b><br>${esc(r[3])} · ${esc(r[2])} · ${esc(r[4])}<br><span class="mut">${esc(r[5])}${r[8]?" · последний контакт "+esc(r[8]):""}${r[9]?" · пишет "+esc(r[9]):""}</span>
+ ${r[7]?`<div class="card scr" style="margin:8px 0">${esc(r[7])}</div><span class="chip" onclick="navigator.clipboard&&navigator.clipboard.writeText(window._kom[${i}][7]);this.textContent='✓ Скопировано'">📋 Скопировать текст</span>`:""}
+ ${nick?`<a class="chip" style="text-decoration:none" href="https://t.me/${nick}" target="_blank">✈️ Открыть чат</a>`:""}
+ <div id="kd${i}"><select id="kr${i}">${["Написали, ждём ответ","Записался","Отказ","Не отвечает","Подумает","Написать позже"].map(s=>`<option>${s}</option>`).join("")}</select><input id="kn${i}" type="date" title="Написать снова"><button class="btn ghost" onclick="komDone(${i})">✓ Написала — отметить</button></div></div>`}
+async function komDone(i){const r=window._kom[i];
+ try{const d=await api({a:"komdone",client:(r[3].match(/@[A-Za-z0-9_]+/)||[r[3]])[0],city:r[2],account:r[4],result:$("#kr"+i).value,next:$("#kn"+i).value?$("#kn"+i).value.split("-").reverse().join("."):"",comment:r[1]});
+  $("#kd"+i).innerHTML=d.ok?'<div class="good">✓ Записано в «Контакты»</div>':`<div class="warn">${esc(d.error)}</div>`}catch(e){alert("Нет связи")}}
+async function teamView(){
+ app.innerHTML=backW()+`<h1>Команда 👥</h1><div id="tv"><p class="mut">Загружаю…</p></div>`;scrollTo(0,0);
+ try{const d=await api({a:"team"});if(d.error){$("#tv").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
+  $("#tv").innerHTML=d.staff.map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="mut">${esc(s.role)} · ${esc(s.city)}</span><br>
+  Доступ: ${d.canEdit?`<select onchange="setAcc('${s.id}',this.value)">${["ожидает","мастер","админ","управляющий","уволен"].map(a=>`<option ${a===s.acc?"selected":""}>${a}</option>`).join("")}</select>`:`<b>${esc(ACCN[s.acc]||s.acc)}</b>`}
+  <br><span class="mut">Тест:</span> ${esc(s.test)}<br><span class="mut">Чек-листы сегодня:</span> ${s.checks.length?esc(s.checks.join(", ")):"—"}${s.active?"":" · <b>отключён</b>"}</div>`).join("");
+ }catch(e){$("#tv").innerHTML='<div class="warn">Не получилось загрузить</div>'}}
+async function setAcc(id,acc){try{const d=await api({a:"setacc",id,acc});if(!d.ok)alert(d.error)}catch(e){alert("Нет связи")}}
+async function bookForm(){
+ const t=new Date(Date.now()+864e5),def=t.toISOString().slice(0,10);
+ const myCity=user.city==="Питер"?"Питер":"Москва";
+ const times=[];for(let m=9*60;m<=22*60+30;m+=30)times.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
+ app.innerHTML=`<span class="back" onclick="go('sched')">‹ Работа</span><h1>Записать клиента</h1>
+ <div class="card"><label class="mut">Город</label><select id="bc" onchange="loadMeta()">${["Москва","Питер"].map(c=>`<option ${c===myCity?"selected":""}>${c}</option>`).join("")}</select>
+ <label class="mut">Дата</label><input id="bd" type="date" value="${def}">
+ <div class="grid"><div><label class="mut">Начало</label><select id="bt">${times.map(x=>`<option ${x==="12:00"?"selected":""}>${x}</option>`).join("")}</select></div>
+ <div><label class="mut">Длительность</label><select id="bl"><option value="30">30 мин</option><option value="60" selected>1 час</option><option value="90">1,5 часа</option><option value="120">2 часа</option></select></div></div>
+ <label class="mut">Клиент (@ник Имя)</label><input id="bn" placeholder="@ivan Иван">
+ <label class="mut">Процедура</label><select id="bp"><option>загружаю…</option></select>
+ <label class="mut">Аккаунт</label><select id="ba"></select>
+ <label class="mut">Комментарий</label><input id="bm" placeholder="например: аб-т 3/10, первый раз">
+ <button class="btn" id="bs" onclick="doBook()">Записать</button><div id="br"></div></div>`;
+ loadMeta();
+}
+async function loadMeta(){try{const d=await api({a:"meta",city:$("#bc").value});if(d.error){$("#br").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
+ $("#bp").innerHTML=d.procs.map(p=>`<option>${esc(p)}</option>`).join("");$("#ba").innerHTML=d.accounts.map(a=>`<option>${esc(a)}</option>`).join("")}catch(e){$("#bp").innerHTML="<option>нет связи</option>"}}
+async function doBook(force){
+ const st=$("#bt").value,[h,m]=st.split(":").map(Number),e=h*60+m+(+$("#bl").value),end=String(Math.floor(e/60)).padStart(2,"0")+":"+String(e%60).padStart(2,"0");
+ const q={a:"book",city:$("#bc").value,date:$("#bd").value,time:st+"-"+end,client:$("#bn").value.trim(),proc:$("#bp").value,account:$("#ba").value,comment:$("#bm").value.trim()};
+ if(force)q.force=1; if(!q.client){$("#br").innerHTML='<div class="warn">Укажите клиента</div>';return}
+ $("#bs").disabled=true;$("#bs").textContent="Записываю…";
+ try{const d=await api(q);
+  if(d.warn&&await ask(d.warn)){$("#bs").disabled=false;return doBook(true)}
+  $("#br").innerHTML=d.ok?`<div class="good">${esc(d.text)}</div><button class="btn ghost" onclick="bookForm()">Записать ещё</button>`:`<div class="warn">${esc(d.error||d.warn||"Не записано")}</div>`;
+  try{d.ok&&tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred("success")}catch(e){}
+ }catch(e){$("#br").innerHTML='<div class="warn">Нет связи, попробуйте ещё раз</div>'}
+ $("#bs").disabled=false;$("#bs").textContent="Записать";
+}
+
 function addCopy(){document.querySelectorAll(".scr").forEach(el=>{const b=document.createElement("button");b.className="chip";b.textContent="📋 Скопировать";b.style.border="0";b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(el.firstChild.textContent.trim());b.textContent="✓ Скопировано"};el.appendChild(document.createElement("br"));el.appendChild(b)})}
 function water(){const kg=+$("#kg").value;$("#wl").innerHTML=kg?`Норма: <b>${(kg*0.03).toFixed(1)} л</b> в день, в день процедуры — <b>${(kg*0.035).toFixed(1)} л</b>`:""}
 if(user)post({type:"reg"});
