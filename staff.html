@@ -61,7 +61,7 @@ summary{font-weight:600;cursor:pointer}
 /* ================= НАСТРОЙКИ =================
    SCRIPT_URL — ссылка веб-приложения Apps Script (таблица «Тесты сотрудников»).
    Пока пусто — результаты сохраняются только на телефоне сотрудника. */
-const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",OWNER_PIN:"7777",VERSION:"4.1"};
+const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",OWNER_PIN:"7777",VERSION:"4.2"};
 
 /* ================= БАЗА ЗНАНИЙ =================
    role: a — админы, m — мастера, all — все */
@@ -334,7 +334,7 @@ const KB=[
 <div class="good"><b>Ответ клиенту — не более 5 минут.</b></div>
 <ul><li>Общаемся от лица специалиста-мужчины: вежливо и по-мужски, <b>без смайликов-цветочков</b> и прочего.</li><li>Выявляем потребность и полноценно консультируем по процедурам.</li><li>Не бросаем диалог: всегда задаём следующий вопрос, чтобы довести клиента до записи.</li></ul>
 <h3>Задачи</h3><ol><li>Каждый день до обеда — по 2 истории в каждом аккаунте: 1 с процедурой и 1 со свободными слотами на завтра.</li><li>Связываемся по таблице связи («Кому написать»).</li><li>Ставим отложки: подтверждение записи и напоминания.</li><li>Ведём таблицу записи: запись, сумма, способ оплаты. В конце дня сверяем выручку с отчётом мастеров в WhatsApp.</li><li>Клиентам, которых записал мастер, пишем дату и время следующей записи.</li><li>Отложкой на следующий день — запрос обратной связи новым клиентам.</li><li>В конце дня сверяем фактический нал в беседах WhatsApp в двух городах с прошлым днём — всё должно сходиться.</li><li>Периодически делаем рассылки по клиентам (розыгрыши и т.д.).</li></ol>`},
-{id:"adm-time",role:"all",cat:"Админам",ic:"⏱",t:"Сколько времени закладывать на запись",b:`
+{id:"adm-time",role:"all",cat:"Стандарты",ic:"⏱",t:"Сколько времени закладывать на запись",b:`
 <table><tr><th>Процедура</th><th>Закладываем</th><th>Как часто</th></tr>
 <tr><td>Криолиполиз</td><td>1,5 часа</td><td>не чаще 1 раза в месяц</td></tr>
 <tr><td>Кавитация</td><td>1,5 часа</td><td>1 раз в 5–7 дней</td></tr>
@@ -584,7 +584,11 @@ const roleName={a:"Администратор",m:"Мастер"};
 const msk=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
 const tgId=()=>{try{return tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||null}catch(e){return null}};
 function post(o){if(!CONFIG.SCRIPT_URL)return;try{fetch(CONFIG.SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({tgId:tgId(),name:user&&user.name,role:user&&roleName[user.role],city:user&&user.city},o))}).catch(()=>{})}catch(e){}}
-const mine=x=>x.role==="all"||x.r==="all"||x.role===user.role||x.r===user.role;
+const EFFROLES={"мастер":["m"],"админ":["a"],"управляющий":["a","m"],"владелец":["a","m"]};
+function effAcc(){const a=S.get("acc",null);if(!a||a==="ожидает")return null;return a==="владелец"&&S.get("viewas",null)||a}
+function myRoles(){const e=effAcc();return e?EFFROLES[e]:[user.role]}
+const mine=x=>x.role==="all"||x.r==="all"||myRoles().includes(x.role)||myRoles().includes(x.r);
+async function syncAcc(){if(!initData()||!CONFIG.SCRIPT_URL)return;try{const d=await api({a:"me"});if(d&&d.acc){const old=S.get("acc",null);S.set("acc",d.acc);if(d.acc!=="владелец")S.set("viewas",null);if(old!==d.acc)render()}}catch(e){}}
 function week(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-W"+String(Math.ceil(((t-y)/864e5+1)/7)).padStart(2,"0")}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
@@ -603,7 +607,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.p)
 
 function render(){
  if(!user)return login();
- $("#who").innerHTML=esc(user.name)+"<br>"+roleName[user.role]+" · "+esc(user.city);
+ const ea=effAcc();$("#who").innerHTML=esc(user.name)+"<br>"+(ea?(ACCN[ea]||ea)+(S.get("acc")==="владелец"&&S.get("viewas")?" 👁":""):roleName[user.role])+" · "+esc(user.city);
  ({home,kb,cheat,tests,me,sched})[page]();
 }
 function home(){
@@ -658,7 +662,7 @@ function ans(k,el){
 function next(){cur.lock=0;cur.i++;if(cur.i<cur.pool.length)showQ();else finish()}
 function finish(){
  const n=cur.pool.length,score=Math.round(cur.ok/n*100);
- const r={name:user.name,role:roleName[user.role],city:user.city,week:week(),date:new Date().toLocaleString("ru-RU"),ok:cur.ok,n,score,wrong:cur.wrong.join(" | "),train:cur.train?1:0};
+ const r={name:user.name,role:ACCN[effAcc()]||roleName[user.role],city:user.city,week:week(),date:new Date().toLocaleString("ru-RU"),ok:cur.ok,n,score,wrong:cur.wrong.join(" | "),train:cur.train?1:0};
  const res=S.get("res",[]);res.push(r);S.set("res",res);send(r);
  app.innerHTML=`<div class="big">${score}%</div><p style="text-align:center" class="mut">${cur.ok} из ${n} правильно${cur.train?" · тренировочный":""}</p>
  <div class="card ${score>=80?"good":score>=60?"warn":"stop"}">${score>=80?"Отлично! 💪":score>=60?"Неплохо, но есть что повторить.":"Нужно повторить базу знаний."}</div>
@@ -667,9 +671,9 @@ function finish(){
 }
 function send(r){post(Object.assign({type:"test"},r))}
 function me(){
- app.innerHTML=`<h1>Профиль</h1><div class="card"><b>${esc(user.name)}</b><br><span class="mut">${roleName[user.role]} · ${esc(user.city)}</span></div>
+ const ea=effAcc();app.innerHTML=`<h1>Профиль</h1><div class="card"><b>${esc(user.name)}</b><br><span class="mut">${ea?"Доступ: "+(ACCN[S.get("acc")]||""):roleName[user.role]+" · доступ ещё не подтверждён"} · ${esc(user.city)}</span><br><span class="mut">Доступ выдаёт владелец. От него зависят разделы, база знаний и тесты.</span></div>
  <button class="btn ghost" onclick="if(confirm('Сменить имя/роль?')){localStorage.removeItem('kt_user');user=null;render()}">Сменить имя или роль</button>
- <h2>Для владельца</h2><input id="pin" type="password" inputmode="numeric" placeholder="PIN владельца"><button class="btn ghost" onclick="owner()">Открыть</button><div id="ow"></div>
+ 
  <p class="mut" style="margin-top:20px">Версия ${CONFIG.VERSION} · результаты ${CONFIG.SCRIPT_URL?"отправляются в таблицу":"пока хранятся только на этом телефоне"}</p>`;
 }
 function owner(){
@@ -695,22 +699,27 @@ function checkHTML(key){const list=CHECKS[key],k="chk_"+key+"_"+msk(),st=S.get(k
  const done=list.filter((_,i)=>st[i]).length;
  return `<p class="mut">Отмечайте по ходу. Сбрасывается каждый день. Выполнено: <b id="cn">${done}</b> из ${list.length}</p>`+list.map((c,i)=>`<label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0;flex:none" ${st[i]?"checked":""} onchange="const s=S.get('${k}',{});s[${i}]=this.checked;S.set('${k}',s);$('#cn').textContent=Object.values(s).filter(Boolean).length;sendCheck('${key}',s)">${c}</label>`).join("")}
 function sendCheck(key,s){if(key.startsWith("p_"))return;const l=CHECKS[key];post({type:"check",key,date:msk(),done:l.filter((_,i)=>s[i]).length,total:l.length,left:l.filter((_,i)=>!s[i])})}
+
 /* ===== ГРАФИК И ЗАПИСЬ ===== */
 const initData=()=>{try{return tg&&tg.initData||""}catch(e){return ""}};
 async function api(params){const u=CONFIG.SCRIPT_URL+"?"+new URLSearchParams(Object.assign({init:initData()},params));const r=await fetch(u);return r.json()}
 function ask(text){return new Promise(r=>{try{if(tg&&tg.showConfirm)return tg.showConfirm(text,r)}catch(e){}r(confirm(text))})}
 let schedCache=null;
 let ME=null;
+const VIEWACC={kom:["админ","управляющий","владелец"],zay:["админ","управляющий","владелец"],kont:["админ","управляющий","владелец"],glav:["админ","управляющий","владелец"],dengi:["админ","управляющий","владелец"],abon:["мастер","админ","управляющий","владелец"],zp:["мастер"],izp:["управляющий","владелец"],zak:["управляющий","владелец"],plan:["управляющий","владелец"],oit:["владелец"],ozp:["владелец"],orash:["владелец"]};
 const ACCN={"мастер":"Мастер","админ":"Администратор","управляющий":"Управляющая","владелец":"Владелец","ожидает":"Ждёт подтверждения"};
 async function sched(){
  if(!initData()){app.innerHTML=`<h1>Работа 💼</h1><div class="warn">Рабочее место открывается только из Telegram: откройте приложение через бота @kult_tela_team_bot (кнопка «База знаний»).</div>`;return}
  app.innerHTML=`<h1>Работа 💼</h1><div id="wk"><p class="mut">Загружаю…</p></div>`;
  try{ME=await api({a:"me"});}catch(e){$("#wk").innerHTML='<div class="warn">Нет связи. Попробуйте ещё раз</div>';return}
+ if(ME&&ME.acc){S.set("acc",ME.acc);if(ME.acc!=="владелец")S.set("viewas",null)}
  if(ME.error){$("#wk").innerHTML=`<div class="warn">${esc(ME.error)}</div>`;return}
  if(ME.acc==="ожидает"){$("#wk").innerHTML=`<div class="warn">⏳ ${esc(ME.name)}, владелец ещё не подтвердил ваш доступ. Как только подтвердит — придёт сообщение в боте. База знаний и тесты работают уже сейчас.</div>`;return}
- const tiles=[{k:"__sched",t:"📅 График и записи"},{k:"__book",t:"➕ Записать клиента"}].concat(ME.menu||[]);
- if(ME.acc==="управляющий"||ME.acc==="владелец")tiles.push({k:"__team",t:"👥 Команда"});
- $("#wk").innerHTML=`<p class="mut">${esc(ME.name)} · ${ACCN[ME.acc]||ME.acc}</p><div class="grid">${tiles.map(x=>`<div class="card tap" onclick="openW('${x.k}')"><div class="t">${x.t}</div></div>`).join("")}</div>`;
+ const EA=effAcc()||ME.acc;
+ const tiles=[{k:"__sched",t:"📅 График и записи"},{k:"__book",t:"➕ Записать клиента"}].concat((ME.menu||[]).filter(x=>!VIEWACC[x.k]||VIEWACC[x.k].includes(EA)));
+ if(EA==="управляющий"||EA==="владелец")tiles.push({k:"__team",t:"👥 Команда"});
+ const groups={"мастер":"Рабочее место мастера","админ":"Рабочее место администратора","управляющий":"Рабочее место управляющей","владелец":"Кабинет владельца"};
+ $("#wk").innerHTML=(ME.acc==="владелец"?`<div class="card"><span class="mut">👁 Смотреть как:</span><br>${["владелец","управляющий","админ","мастер"].map(a=>`<span class="chip ${a===EA?"on":""}" onclick="S.set('viewas','${a}'==='владелец'?null:'${a}');render()">${ACCN[a]}</span>`).join("")}<br><span class="mut">Так видят приложение сотрудники с этим доступом: разделы, база знаний и тесты.</span></div>`:"")+`<h2>${groups[EA]}</h2><p class="mut">${esc(ME.name)}</p><div class="grid">${tiles.map(x=>`<div class="card tap" onclick="openW('${x.k}')"><div class="t">${x.t}</div></div>`).join("")}</div>`;
 }
 function backW(){return `<span class="back" onclick="go('sched')">‹ Работа</span>`}
 function openW(k){if(k==="__sched")return schedView();if(k==="__book")return bookForm();if(k==="__team")return teamView();return sheetView(k)}
@@ -800,6 +809,7 @@ function addCopy(){document.querySelectorAll(".scr").forEach(el=>{const b=docume
 function water(){const kg=+$("#kg").value;$("#wl").innerHTML=kg?`Норма: <b>${(kg*0.03).toFixed(1)} л</b> в день, в день процедуры — <b>${(kg*0.035).toFixed(1)} л</b>`:""}
 if(user)post({type:"reg"});
 render();
+if(user)syncAcc();
 </script>
 </body>
 </html>
