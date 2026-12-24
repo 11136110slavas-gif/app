@@ -80,7 +80,7 @@ function tgSend(t,d){try{d=d||{};if(window.TelegramWebviewProxy)TelegramWebviewP
 /* ================= НАСТРОЙКИ =================
    SCRIPT_URL — веб-приложение Apps Script «Командный бот» (таблица «Культ тела — команда»).
    Роли и доступы проверяет только сервер. */
-const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.3"};
+const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.4"};
 
 /* ================= БАЗА ЗНАНИЙ =================
    role: a — админы, m — мастера, all — все */
@@ -655,14 +655,15 @@ async function post(o){
 let regErr="";
 function reg(first){if(!initData())return;return post({type:"reg"}).then(()=>{const had=regErr;regErr="";if(first)return syncAcc(true);if(had&&page==="home")render()}).catch(e=>{regErr=e.message;if(page==="home")render()})}
 const EFFROLES={"мастер":["m"],"админ":["a"],"управляющий":["a","m"],"владелец":["a","m"]};
-function effAcc(){const a=S.get("acc",null);if(!a||a==="ожидает")return null;return a==="владелец"&&S.get("viewas",null)||a}
+function effAcc(){const a=S.get("acc",null);if(!a||a==="ожидает")return null;const v=S.get("viewas",null);return v&&(VA[a]||[]).includes(v)?v:a}
+const VA={"владелец":["владелец","управляющий","админ","мастер"],"управляющий":["управляющий","админ","мастер"]}; // кто может смотреть глазами других ролей; данные владельца сервер всё равно отдаёт только владельцу
 function myRoles(){const e=effAcc();return e?EFFROLES[e]||[]:[]} // без подтверждения сервера — только общие разделы
 const mine=x=>x.role==="all"||x.r==="all"||myRoles().includes(x.role)||myRoles().includes(x.r);
 function wipe(){try{Object.keys(localStorage).filter(k=>k.startsWith("kt_c_")).forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(MC).forEach(k=>delete MC[k]);for(const k in FT)delete FT[k]}
 function checkUid(){if(!initData())return;let id="";try{id=String(JSON.parse(new URLSearchParams(initData()).get("user")).id)}catch(e){return}const was=S.get("uid",null);if(was&&was!==id){wipe();["user","acc","viewas"].forEach(k=>localStorage.removeItem("kt_"+k));user=null}S.set("uid",id)}
 async function syncAcc(force){if(!initData()||!user)return;let d;try{d=await load("me",{a:"me"},!!S.get("c_me",null))}catch(e){return}
  if(d.error&&/войдите/i.test(d.error)&&!force){wipe();return reg(true)}
- const old=S.get("acc",null),on=user.name+user.city;S.set("acc",d.acc||null);if(d.acc!=="владелец")S.set("viewas",null);
+ const old=S.get("acc",null),on=user.name+user.city;S.set("acc",d.acc||null);if(!VA[d.acc])S.set("viewas",null);
  if(d.acc&&d.acc!=="ожидает"){user.name=d.name||user.name;user.city=d.city||user.city;S.set("user",user);ME=d}else wipe();
  if((force||old!==(d.acc||null)||on!==user.name+user.city)&&(page==="me"||page==="home"&&!($("#q")&&$("#q").value)))render();else if(page==="home")drawTasks()}
 function boot(){if(effAcc())warm();syncAcc().then(warm);resendTests()}
@@ -692,7 +693,7 @@ function back(){const d=$("#dlg");if(d){[...d.querySelectorAll("button")].pop().
 function track(){["openArt","openCat","courseView","ideaForm","screenView","pairView","slotsView","clientView","calcView","timerView","infoView","ownerView","schedView","sheetView","teamView","startTest"].forEach(f=>{const o=window[f];window[f+"0"]=o;window[f]=(...a)=>{visit(f,a);page="view";document.querySelectorAll("nav button[data-p]").forEach(b=>b.classList.remove("on"));const r=o(...a);page="view";return r}})}
 function render(){
  if(!user)return login();
- const ea=effAcc();$("#who").innerHTML=esc(user.name)+"<br>"+(ea?(ACCN[ea]||ea)+(S.get("acc")==="владелец"&&S.get("viewas")?" 👁":""):"ждёт доступа")+" · "+esc(user.city);
+ const ea=effAcc();$("#who").innerHTML=esc(user.name)+"<br>"+(ea?(ACCN[ea]||ea)+(ea!==S.get("acc")?" 👁":""):"ждёт доступа")+" · "+esc(user.city);
  (({home,kb,cheat,tests,me,sched})[page]||home)();
 }
 function home(){
@@ -981,7 +982,7 @@ const ACCN={"мастер":"Мастер","админ":"Администрато
 async function sched(){
  if(!initData()){app.innerHTML=`<h1>Работа 💼</h1><div class="warn">Рабочее место открывается только из Telegram: откройте приложение через бота @kult_tela_team_bot (кнопка «База знаний»).</div>`;return}
  app.innerHTML=`<h1>Работа 💼</h1><div id="wk"><p class="mut">Загружаю…</p></div>`;const box=$("#wk");
- swr("me",{a:"me"},d=>{if(!box.isConnected)return;if(!d){box.innerHTML=failBox("go('sched')");return}ME=d;if(d.acc){S.set("acc",d.acc);if(d.acc!=="владелец")S.set("viewas",null)}drawWork()},true);
+ swr("me",{a:"me"},d=>{if(!box.isConnected)return;if(!d){box.innerHTML=failBox("go('sched')");return}ME=d;if(d.acc){S.set("acc",d.acc);if(!VA[d.acc])S.set("viewas",null)}drawWork()},true);
 }
 function drawWork(){
  if(ME.error){$("#wk").innerHTML=`<div class="warn">${esc(ME.error)}</div>`;return}
@@ -990,7 +991,7 @@ function drawWork(){
  const tiles=(EA==="владелец"?[{k:"__owner",t:"👑 Мои студии"}]:[]).concat([{k:"__sched",t:"📅 График и записи"},{k:"__info",t:"💰 Прайс, акции, адреса"},{k:"__slots",t:"📆 Запись и свободные окна"},{k:"__client",t:"🔍 Карточка клиента"}],(ME.menu||[]).filter(x=>!VIEWACC[x.k]||VIEWACC[x.k].includes(EA)));
  if(EA==="управляющий"||EA==="владелец")tiles.push({k:"__team",t:"👥 Команда"});
  const groups={"мастер":"Рабочее место мастера","админ":"Рабочее место администратора","управляющий":"Рабочее место управляющей","владелец":"Кабинет владельца"};
- $("#wk").innerHTML=(ME.acc==="владелец"?`<div class="card"><span class="mut">👁 Смотреть как:</span><br>${["владелец","управляющий","админ","мастер"].map(a=>`<span class="chip ${a===EA?"on":""}" onclick="S.set('viewas','${a}'==='владелец'?null:'${a}');render()">${ACCN[a]}</span>`).join("")}<br><span class="mut">Так видят приложение сотрудники с этим доступом: разделы, база знаний и тесты.</span></div>`:"")+`<h2>${groups[EA]}</h2><p class="mut">${esc(ME.name)}</p><div class="grid">${tiles.map(x=>`<div class="card tap" onclick="openW('${x.k}')"><div class="t">${x.t}</div></div>`).join("")}</div>`;
+ $("#wk").innerHTML=(VA[ME.acc]?`<div class="card"><span class="mut">👁 Смотреть как:</span><br>${VA[ME.acc].map(a=>`<span class="chip ${a===EA?"on":""}" onclick="S.set('viewas','${a}'==='${ME.acc}'?null:'${a}');render()">${ACCN[a]}</span>`).join("")}<br><span class="mut">Так видят приложение сотрудники с этим доступом: разделы, база знаний и тесты.</span></div>`:"")+`<h2>${groups[EA]}</h2><p class="mut">${esc(ME.name)}</p><div class="grid">${tiles.map(x=>`<div class="card tap" onclick="openW('${x.k}')"><div class="t">${x.t}</div></div>`).join("")}</div>`;
 }
 function openW(k){if(k==="__owner")return ownerView();if(k==="__info")return infoView();if(k==="__slots")return slotsView();if(k==="__client")return clientView();if(k==="__sched")return schedView();if(k==="__book")return bookForm();if(k==="__team")return teamView();return sheetView(k)}
 function cityPick(fn){return ME&&ME.acc!=="мастер"?`<div style="margin:6px 0">${["Москва","Питер"].map(c=>`<span class="chip ${c===(window._city||"Москва")?"on":""}" onclick="window._city='${c}';${fn}">${c}</span>`).join("")}</div>`:""}
