@@ -59,9 +59,9 @@ summary{font-weight:600;cursor:pointer}
 </nav>
 <script>
 /* ================= НАСТРОЙКИ =================
-   SCRIPT_URL — ссылка веб-приложения Apps Script (таблица «Тесты сотрудников»).
-   Пока пусто — результаты сохраняются только на телефоне сотрудника. */
-const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",OWNER_PIN:"7777",VERSION:"4.2"};
+   SCRIPT_URL — веб-приложение Apps Script «Командный бот» (таблица «Культ тела — команда»).
+   Роли и доступы проверяет только сервер. */
+const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"5.0"};
 
 /* ================= БАЗА ЗНАНИЙ =================
    role: a — админы, m — мастера, all — все */
@@ -86,7 +86,7 @@ const KB=[
 <tr><td>ЕМС</td><td>2–3 в неделю (Мск), 2 в неделю (СПб), перерыв ≥ 48 ч</td><td>6–8, поддержка раз в 3–4 нед</td></tr>
 <tr><td>Кавитация</td><td>раз в 5–7 дней</td><td>6–8</td></tr>
 <tr><td>Криолиполиз</td><td>не менее 4 недель, оптимально 4–6</td><td>1–3 на зону</td></tr>
-<tr><td>Лазер</td><td>не менее 3–4 недель, дальше реже</td><td>8–12, поддержка раз в полгода–год</td></tr>
+<tr><td>Лазер</td><td>не менее 3–4 недель, дальше реже</td><td>в среднем 6–10, у мужчин на теле часто больше; поддержка раз в полгода–год</td></tr>
 <tr><td>Игольчатый RF</td><td>не менее 3–4 недель</td><td>3 (до 5), поддержка раз в полгода–год</td></tr>
 <tr><td>Мезо головы</td><td>раз в неделю (по схеме 7–10 дней)</td><td>8–10</td></tr>
 <tr><td>Липолитики</td><td>раз в 10–14 дней</td><td>3–5</td></tr>
@@ -238,7 +238,7 @@ const KB=[
 {id:"p-laser",role:"m",cat:"Процедуры",ic:"🔦",t:"Лазерная эпиляция (Soprano Titanium)",b:`
 <p class="mut">Официальный протокол студии</p>
 <p>Луч поглощается меланином волоса и фолликула, тепло разрушает клетки роста. После первой процедуры волос на 30–40% меньше, дальше волосы тоньше, светлее и перестают расти.</p>
-<table><tr><td>Сеанс</td><td>по зоне, всё тело — до 2 часов</td></tr><tr><td>Перерыв</td><td>не менее 3–4 недель, дальше увеличивается (решает мастер)</td></tr><tr><td>Курс</td><td>в среднем 8–12</td></tr><tr><td>Поддержка</td><td>раз в полгода–год</td></tr></table>
+<table><tr><td>Сеанс</td><td>по зоне, всё тело — до 2 часов</td></tr><tr><td>Перерыв</td><td>не менее 3–4 недель, дальше увеличивается (решает мастер)</td></tr><tr><td>Курс</td><td>в среднем 6–10, у мужчин на теле часто больше</td></tr><tr><td>Поддержка</td><td>раз в полгода–год</td></tr></table>
 <h3>Подготовка клиента</h3><ul><li>Побрить зону накануне или в день процедуры (за 10–12 часов). Волос не вырывать с корнем.</li><li>Без кремов и лосьонов на спирту, без дезодоранта.</li><li>Неделю до процедуры не загорать на зонах эпиляции.</li></ul>
 <h3>Консультация</h3><ul><li>Анамнез: болезни, препараты, прошлый опыт удаления волос.</li><li>Кожа: фототип, загар, чувствительность, повреждения, воспаления.</li><li>Волос: цвет, толщина, плотность, интенсивность роста.</li></ul>
 <h3>Перед стартом аппарата</h3><ul><li><b>Проверить уровень воды в аппарате</b>, охлаждение, исправность манипулы.</li></ul>
@@ -350,8 +350,8 @@ const KB=[
 {id:"cl-info",role:"all",cat:"Что говорить клиенту",ic:"🗣",t:"Ощущения и результат — по процедурам",b:`
 <details><summary>❄️ Криолиполиз</summary><p><b>Как проходит:</b> на зону кладётся салфетка с гелем, сверху аппликатор — он втягивает складку и охлаждает. Сначала холод, дискомфорт обычно небольшой. После мастер массирует зону.</p><p><b>Подготовка:</b> за несколько часов меньше солёного и жирного, за несколько дней без алкоголя, за сутки без солярия, бани и сауны.</p><p><b>После:</b> 2 часа не есть, без алкоголя, 2–3 л воды в день процедуры и на следующий, 2–3 дня без бани и горячей ванны.</p><p><b>Результат:</b> первые изменения через 3–4 недели, полный — через 6–10 недель. Поддержка — примерно раз в полгода.</p></details>
 <details><summary>🌊 Кавитация</summary><p><b>Как проходит:</b> гель, манипула с ультразвуком по зоне, потом лимфодренажный массаж. Тепло и писк в ушах — нормально.</p><p><b>Подготовка и после</b> — как у крио. По объёму: зона уменьшается постепенно, курс 6–8 процедур.</p></details>
-<details><summary>⚡ ЕМС</summary><p><b>Как проходит:</b> снять металл, аппликаторы фиксируются ремнём на обнажённой зоне, мощность растёт до комфортной. Чувствуются сильные сокращения мышц.</p><p><b>Подготовка:</b> если зона живот — не есть за 3 часа.</p><p><b>После:</b> никаких ограничений, сразу к обычной жизни. Поддержка — раз в 3–4 недели.</p></details>
-<details><summary>💧 Липолитики</summary><p><b>Подготовка:</b> 1–2 дня без алкоголя, хорошо увлажнять кожу.</p><p><b>После:</b> 5–7 дней без бани, сауны, солярия и солнца, 3–4 дня без активного спорта и алкоголя, 2–3 л воды первые дни.</p><p><b>Результат:</b> в среднем 3–5 процедур, держится от 8 месяцев до года.</p></details>
+<details><summary>⚡ ЕМС</summary><p><b>Как проходит:</b> снять металл, аппликаторы фиксируются ремнём на обнажённой зоне, мощность растёт до комфортной. Чувствуются сильные сокращения мышц.</p><p><b>Подготовка:</b> если зона живот — не есть за 1 час.</p><p><b>После:</b> никаких ограничений, сразу к обычной жизни. Поддержка — раз в 3–4 недели.</p></details>
+<details><summary>💧 Липолитики</summary><p><b>Подготовка:</b> 1–2 дня без алкоголя, хорошо увлажнять кожу.</p><p><b>После:</b> 2–3 дня без бани, сауны, активного спорта и алкоголя, 5–7 дней без солярия и солнца, 2–3 л воды первые дни.</p><p><b>Результат:</b> в среднем 3–5 процедур, держится от 8 месяцев до года.</p></details>
 <details><summary>🔦 Лазер</summary><p><b>Как проходит:</b> родинки и тату закрываем, гель, манипула плотно прижимается к коже.</p><p><b>Подготовка:</b> побрить за 10–12 часов, без спиртовых лосьонов и дезодоранта, без загара.</p><p><b>После:</b> 2 недели без загара, пантенол, без шугаринга и воска.</p><p><b>Результат:</b> после первой процедуры волос на 30–40% меньше. Курс подбирает мастер, поддержка раз в полгода–год.</p></details>
 <details><summary>🎯 Игольчатый RF</summary><p><b>Как проходит:</b> кожа очищается, наносится анестетик, мастер медленно ведёт насадку по зоне, в конце антисептик и успокаивающее средство.</p><p><b>Подготовка:</b> не загорать, без пилингов, 2–3 дня без алкоголя, побриться.</p><p><b>Результат:</b> виден после первой, для закрепления — ещё сеансы. Держится от 6 месяцев до 1–1,5 лет.</p></details>
 <details><summary>🔺 SMAS</summary><p><b>Как проходит:</b> гель, ультразвуковой датчик по зонам лица и шеи. Лёгкое покалывание и тепло, бывает кратковременное напряжение в глубине — анестезия не нужна.</p><p><b>Подготовка:</b> без солнечных ожогов и солярия, без скрабов и кислот, без алкоголя, меньше кофеина. Антикоагулянты — обсудить с врачом. Прийти с чистой кожей.</p><p><b>После:</b> несколько часов не умываться горячей водой, несколько дней без сауны и бани, не тереть лицо, SPF 30–50, неделю без пилингов, 5–7 дней без алкоголя.</p><p><b>Результат:</b> первые изменения через несколько дней, нарастает до 6–8 месяцев.</p></details>
@@ -412,7 +412,7 @@ const KB=[
 <details><summary>Жир вернётся?</summary><p>Разрушенные жировые клетки не восстанавливаются. Но оставшиеся могут вырасти при переедании — поэтому питание важно.</p></details>
 <details><summary>Это больно?</summary><p>Крио — холод первые минуты, потом онемение. Кавитация — тепло и писк. ЕМС — сильные сокращения. Лазер — щелчки резинкой. Игольчатый — с анестезией терпимо.</p></details>
 <details><summary>Когда будет результат?</summary><p>Кавитация, ЕМС — после 2–3 процедур. Крио — через 3–4 недели, пик через 2–3 месяца. RF и SMAS — нарастает 2–3 месяца. Лазер — после 2–3 процедур волос заметно меньше. Мезо — через 2–3 месяца.</p></details>
-<details><summary>Сколько процедур нужно?</summary><p>Кави 6–10, ЕМС 4–8, крио 1–3 на зону, лазер 6–10, игольчатый 3, мезо 4–8, липолитики 3–6.</p></details>
+<details><summary>Сколько процедур нужно?</summary><p>Кави 6–8, ЕМС 4–8, крио 1–3 на зону, лазер в среднем 6–10 (у мужчин на теле часто больше), игольчатый 3, мезо 4–8, липолитики 3–6.</p></details>
 <details><summary>Можно после процедуры в зал?</summary><p>После крио, кави, ЕМС — да, даже полезно. После игольчатого, липолитиков, мезо — через 2–3 дня. После лазера — без бани и сауны 2–3 дня.</p></details>
 <details><summary>Какое у вас образование?</summary><p>Среднее специальное медицинское образование и переподготовка по каждой процедуре, в том числе игольчатому RF.</p></details>`},
 {id:"memo",role:"all",cat:"Памятки клиенту",ic:"📝",t:"Готовые памятки «до и после»",b:`
@@ -439,7 +439,7 @@ const CHEAT=[
 {ic:"❄️",t:"Крио Cryo S360",rows:[["Живот","Large, −6…−9 °C, вакуум ср/выс, 45–60 мин"],["Первая процедура","начинать с −5 °C"],["Бока","ср/большая, −6…−9, ср, 45–60"],["Спина","ср/малая, −5…−8, ср/низ, 45–50"],["Внутр. бедро","средняя, −5…−7, низ/ср, 40–45"],["Наруж. бедро","средняя, −5…−8, ср, 45–50"],["Руки","малая, −5…−7, низ/ср, 35–45"],["Подбородок","мини, −4…−6, минимальный, 25–35"],["После","лимфодренаж 5–10 мин"],["Интервал","≥ 4 недель (опт. 4–6)"],["СТОП","жжение, белый/восковой/твёрдый участок"]]},
 {ic:"🌊",t:"Кавитация Kim-8 / Farslim",rows:[["Этапы","RF 10–15 → кави 25–35 → лимфодренаж 15–20"],["Частота","40 кГц"],["Режимы","A 3/3 · B 2/2 · C 1/1 · D 0,5/0,5 с"],["Первый сеанс","A или B"],["Движение","спиральное, по складке, не по костям"],["Живот / бок","до 20 / до 15–20 мин"],["Интервал","5–7 дней, курс 6–8"]]},
 {ic:"🎯",t:"Игольчатый RF Gezatone M1700",rows:[["Анестезия","15–20 мин под плёнкой"],["Лицо, шея, живот","0,5–1,0 мм"],["Лоб","0,5–1,2 мм"],["Нос","1,0–1,5 мм"],["Подбородок, рубцы","1,0–2,0 мм"],["Мощность","60–100 Вт (до 110–120 по зонам), старт умеренно"],["Проходы","1–2"],["Финал","хлоргексидин → Алое V Pro → манипула −10, 10 мин"],["Интервал","≥ 3–4 недель, курс 3–5"]]},
-{ic:"🔦",t:"Лазер Soprano Titanium",rows:[["Перед","проверить ВОДУ в аппарате и охлаждение"],["Родинки","белый карандаш"],["Тату","пластырь"],["Параметры","по интерфейсу: фототип I–VI, тело S–XL, зона"],["Ручная правка","с минимума"],["Бритьё","за 10–12 ч"],["Интервал","≥ 3–4 недель, курс 8–12"],["СТОП","нет циркуляции воды, сбой охлаждения, жжение"]]},
+{ic:"🔦",t:"Лазер Soprano Titanium",rows:[["Перед","проверить ВОДУ в аппарате и охлаждение"],["Родинки","белый карандаш"],["Тату","пластырь"],["Параметры","по интерфейсу: фототип I–VI, тело S–XL, зона"],["Ручная правка","с минимума"],["Бритьё","за 10–12 ч"],["Интервал","≥ 3–4 недель, курс в среднем 6–10, у мужчин на теле часто больше"],["СТОП","нет циркуляции воды, сбой охлаждения, жжение"]]},
 {ic:"💉",t:"Мезо головы",rows:[["Объём","1 флакон 5 мл за сеанс"],["Игла","30–32G, 4 или 6 мм"],["Глубина / шаг","1,5–2,0 мм / 0,5–1,0 см"],["Секции","5"],["Схема А (8)","PDRN–HL–PDRN–HL–PDRN–HL–Exo–Exo"],["Схема Б (9)","HL–PDRN–PDRN–Exo×3–HL–PDRN–HL"],["Курс -20%","СПб 44 160 / 52 080 · Мск 59 200 / 67 920"],["После","24–48 ч не мыть голову"]]},
 {ic:"⛔",t:"Стоп-лист липолитиков",rows:[["Lipolab + крио","нельзя в один день и неделю после"],["Lipolab + кави","нельзя в один день и неделю после"],["Lipolab + ЕМС/массаж","через 7–10 дней"],["Dr.Lipo","можно совмещать по самочувствию"]]},
 {ic:"🧩",t:"Комплексы",rows:[["Крио + ЕМС","крио 50 → массаж 5 → пауза 10 → ЕМС БЕЗ RF"],["Кави + массаж + ЕМС","кави 30 → лимфо 5–10 → ЕМС с RF 40–43 °C (Питер)"]]},
@@ -516,7 +516,7 @@ const Q=[
 {r:"m",q:"Клиент на кавитации. Лучшая допродажа:",a:["Отбеливание","ЕМС сразу после","Мезо головы","Ничего"],c:1},
 {r:"m",q:"Москва, приход на работу. Что обязательно включить?",a:["Только свет","Телевизоры и гирлянды","Радио","Ничего"],c:1},
 {r:"m",q:"Грязная настилка на кушетке при генуборке:",a:["Перевернуть","Забрать в стирку","Оставить до завтра","Протереть спиртом"],c:1},
-{r:"m",q:"Чего не хватает из расходников — что делаем?",a:["Ничего","Записываем в список и передаём Ире","Покупаем за свои","Ждём, пока закончится"],c:1},
+{r:"m",q:"Чего не хватает из расходников — что делаем?",a:["Ничего","Записываем в список и передаём управляющей","Покупаем за свои","Ждём, пока закончится"],c:1},
 
 {r:"all",q:"Какие родинки закрашиваем перед лазером?",a:["Никакие","Тёмные, выпуклые, крупные — белым карандашом или пластырем","Только на спине","Все красным маркером"],c:1},
 {r:"all",q:"Почему родинки закрывают при лазере?",a:["Чтобы не испачкать","Пигмент родинки поглощает луч — будет ожог","Так красивее","Чтобы клиент не видел"],c:1},
@@ -539,13 +539,11 @@ const Q=[
 {r:"m",q:"Частота кавитации обычно:",a:["25–40 кГц","1–2 Гц","100 МГц","808 нм"],c:0},
 {r:"m",q:"808 нм — это:",a:["Диодный лазер, универсальный","Частота кавитации","Глубина SMAS","Температура крио"],c:0},
 /* мастера */
-{r:"all",q:"Минимальная толщина жировой складки для крио?",a:["0,5 см","Не меньше 2 см","10 см","Не важно"],c:1},
 {r:"all",q:"Когда пик результата после крио?",a:["Через день","Через 6–10 недель","Через год","Сразу после"],c:1},
 {r:"all",q:"Клиент с кардиостимулятором хочет ЕМС. Что делаем?",a:["Делаем на минимуме","Не делаем — абсолютное противопоказание","Делаем 20 минут","Спрашиваем у админа"],c:1},
 {r:"a",q:"Клиент спрашивает, кто ему пишет. Как отвечаем?",a:["Администратор студии","Отвечаем от лица мастера","Бот","Менеджер"],c:1},
 {r:"a",q:"Рабочие чаты команды — где?",a:["Telegram","WhatsApp","VK","Почта"],c:1},
 {r:"a",q:"Часы приёма клиентов в студиях:",a:["10:00–20:00","9:00–23:00","Круглосуточно","12:00–00:00"],c:1},
-{r:"m",q:"Складка меньше 2 см, клиент хочет убрать жир. Что предложить?",a:["Всё равно крио","Кавитацию","Отбеливание","Отказать"],c:1},
 {r:"m",q:"Что обязательно сделать до ухода клиента?",a:["Взять отзыв","Сразу записать на следующую процедуру","Продать чай","Ничего"],c:1},
 {r:"m",q:"Клиент принимает препараты, разжижающие кровь. Мезо головы:",a:["Можно","Противопоказание — нужен врач","Только половину дозы","Без разницы"],c:1},
 {r:"m",q:"Норма воды по формуле:",a:["10 мл × кг","30 мл × кг","100 мл × кг","1 л всем"],c:1},
@@ -569,7 +567,7 @@ const Q=[
 {r:"all",q:"«Белая диета» после отбеливания длится:",a:["2 часа","72 часа","2 недели","Не нужна"],c:1},
 {r:"m",q:"Что честно говорим про жиросжигатели?",a:["Убирают 10 кг за месяц","Дают небольшой эффект только с питанием и движением","Заменяют процедуры","Можно всем без ограничений"],c:1},
 {r:"m",q:"Главное правило похудения, которое объясняем клиенту:",a:["Голодать","Дефицит калорий + белок + вода","Есть только фрукты","Не пить воду вечером"],c:1},
-{r:"m",q:"Кто продлевает абонемент на последней процедуре курса?",a:["Админ","Мастер","Ира","Клиент сам"],c:1},
+{r:"m",q:"Кто продлевает абонемент на последней процедуре курса?",a:["Админ","Мастер","Управляющая","Клиент сам"],c:1},
 {r:"m",q:"Клиенту с дряблой кожей после похудения лучше предложить:",a:["Крио","Игольчатый RF + ЕМС","Отбеливание","Лазер"],c:1},
 {r:"m",q:"В один день на одну зону НЕ делаем:",a:["Кавитация + ЕМС","Крио + игольчатый RF","Крио + массаж","ЕМС + массаж"],c:1},
 ];
@@ -583,36 +581,48 @@ let user=S.get("user",null), page="home", cur=null;
 const roleName={a:"Администратор",m:"Мастер"};
 const msk=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
 const tgId=()=>{try{return tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.id||null}catch(e){return null}};
-function post(o){if(!CONFIG.SCRIPT_URL)return;try{fetch(CONFIG.SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({tgId:tgId(),name:user&&user.name,role:user&&roleName[user.role],city:user&&user.city},o))}).catch(()=>{})}catch(e){}}
+async function post(o){
+ if(!initData())throw new Error("Откройте приложение через бота @kult_tela_team_bot, иначе ничего не сохранится");
+ const r=await fetch(CONFIG.SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({init:initData(),name:user&&user.name,role:user&&roleName[user.role],city:user&&user.city},o))});
+ if(!r.ok)throw new Error("Сервер не ответил");
+ const d=await r.json();if(!d||!d.ok)throw new Error(d&&d.error||"Сервер не подтвердил запись");return d}
+let regErr="";
+function reg(first){if(!initData())return;return post({type:"reg"}).then(()=>{const had=regErr;regErr="";if(first)return syncAcc(true);if(had&&page==="home")render()}).catch(e=>{regErr=e.message;if(page==="home")render()})}
 const EFFROLES={"мастер":["m"],"админ":["a"],"управляющий":["a","m"],"владелец":["a","m"]};
 function effAcc(){const a=S.get("acc",null);if(!a||a==="ожидает")return null;return a==="владелец"&&S.get("viewas",null)||a}
-function myRoles(){const e=effAcc();return e?EFFROLES[e]:[user.role]}
+function myRoles(){const e=effAcc();return e?EFFROLES[e]||[]:[]} // без подтверждения сервера — только общие разделы
 const mine=x=>x.role==="all"||x.r==="all"||myRoles().includes(x.role)||myRoles().includes(x.r);
-async function syncAcc(){if(!initData()||!CONFIG.SCRIPT_URL)return;try{const d=await api({a:"me"});if(d&&d.acc){const old=S.get("acc",null);S.set("acc",d.acc);if(d.acc!=="владелец")S.set("viewas",null);if(old!==d.acc)render()}}catch(e){}}
+async function syncAcc(force){if(!initData()||!user)return;try{const d=await api({a:"me"}),old=S.get("acc",null),on=user.name+user.city;
+ S.set("acc",d.acc||null);if(d.acc!=="владелец")S.set("viewas",null);
+ if(d.acc&&d.acc!=="ожидает"){user.name=d.name||user.name;user.city=d.city||user.city;S.set("user",user)}
+ if((force||old!==(d.acc||null)||on!==user.name+user.city)&&(page==="home"||page==="me"))render()}catch(e){}}
 function week(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-W"+String(Math.ceil(((t-y)/864e5+1)/7)).padStart(2,"0")}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
 function login(){
  $("#nav").style.display="none";
- app.innerHTML=`<h1>Добро пожаловать 👋</h1><p class="mut">Один раз укажите имя и роль — дальше приложение запомнит.</p>
+ app.innerHTML=`<h1>Добро пожаловать 👋</h1><p class="mut">Укажите имя и роль. Рабочие разделы откроются, когда владелец подтвердит доступ.</p>
  <div class="card"><input id="nm" placeholder="Ваше имя (например, Аделина)">
  <select id="ct"><option value="Москва">Москва</option><option value="Питер">Питер</option><option value="Обе">Оба города</option></select>
  <div class="grid" style="margin-top:8px"><button class="btn" onclick="setRole('a')">Я админ</button><button class="btn" onclick="setRole('m')">Я мастер</button></div></div>`;
  const tn=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user; if(tn)$("#nm").value=tn.first_name||"";
 }
-function setRole(r){const n=$("#nm").value.trim();if(!n){alert("Введите имя");return}user={name:n,role:r,city:$("#ct").value};S.set("user",user);post({type:"reg"});$("#nav").style.display="flex";go("home")}
+function setRole(r){const n=$("#nm").value.trim();if(!n){alert("Введите имя");return}user={name:n,role:r,city:$("#ct").value};S.set("user",user);reg(true);$("#nav").style.display="flex";go("home")}
 
 function go(p){page=p;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));render();window.scrollTo(0,0)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
 
 function render(){
  if(!user)return login();
- const ea=effAcc();$("#who").innerHTML=esc(user.name)+"<br>"+(ea?(ACCN[ea]||ea)+(S.get("acc")==="владелец"&&S.get("viewas")?" 👁":""):roleName[user.role])+" · "+esc(user.city);
+ const ea=effAcc();$("#who").innerHTML=esc(user.name)+"<br>"+(ea?(ACCN[ea]||ea)+(S.get("acc")==="владелец"&&S.get("viewas")?" 👁":""):"ждёт доступа")+" · "+esc(user.city);
  ({home,kb,cheat,tests,me,sched})[page]();
 }
 function home(){
  const res=S.get("res",[]),wk=week(),done=res.find(x=>x.week===wk);
  app.innerHTML=`<h1>Привет, ${esc(user.name)}!</h1><p class="mut">Всё, что нужно для работы — в одном месте.</p>
+ ${!initData()?`<div class="warn">Приложение открыто не из Telegram: тесты и чек-листы не сохранятся. Откройте его через бота @kult_tela_team_bot.</div>`:regErr?`<div class="stop">Не сохранилось: ${esc(regErr)}<button class="btn" onclick="this.disabled=true;reg(true)">Нажмите ещё раз</button></div>`:!effAcc()?`<div class="warn">⏳ Доступ ждёт подтверждения владельца. Пока открыты только общие разделы.</div>`:""}
+ <div id="tk"></div>
+ ${effAcc()==="владелец"?`<button class="btn" onclick="ownerView()">👑 Мои студии: цифры и команда</button>`:""}
  <div class="card ${done?"good":"warn"}" style="margin-top:12px">${done?`✅ Тест этой недели пройден: <b>${done.score}%</b>`:`📝 Тест этой недели ещё не пройден`}
  ${done?"":`<button class="btn" onclick="go('tests')">Пройти тест</button>`}</div>
  <button class="btn ghost" onclick="go('sched')">💼 Моё рабочее место</button>
@@ -622,6 +632,7 @@ function home(){
  ${cats().map(c=>`<div class="card tap" onclick="openCat('${c}')"><div><div class="ic">${KB.find(x=>x.cat===c).ic}</div><div class="t" style="margin-top:6px">${c}</div><div class="s">${KB.filter(x=>x.cat===c&&mine(x)).length} статей</div></div></div>`).join("")}
  <div class="card tap" onclick="go('cheat')"><div><div class="ic">⚡</div><div class="t" style="margin-top:6px">Шпаргалки</div><div class="s">настройки и цифры</div></div></div>
  </div>`;
+ loadTasks();
 }
 function cats(){return [...new Set(KB.filter(mine).map(x=>x.cat))]}
 function search(v){v=v.trim().toLowerCase();const box=$("#sr");if(v.length<2){box.innerHTML="";return}
@@ -630,7 +641,7 @@ function search(v){v=v.trim().toLowerCase();const box=$("#sr");if(v.length<2){bo
 function item(x){return `<div class="card tap" onclick="openArt('${x.id}')"><div class="ic">${x.ic}</div><div><div class="t">${x.t}</div><div class="s">${x.cat}</div></div><div class="arr">›</div></div>`}
 function kb(){app.innerHTML=`<h1>База знаний</h1>`+cats().map(c=>`<h2>${c}</h2>`+KB.filter(x=>x.cat===c&&mine(x)).map(item).join("")).join("")}
 function openCat(c){page="kb";app.innerHTML=`<span class="back" onclick="go('home')">‹ Назад</span><h1>${c}</h1>`+KB.filter(x=>x.cat===c&&mine(x)).map(item).join("");scrollTo(0,0)}
-function openArt(id){const x=KB.find(k=>k.id===id);app.innerHTML=`<span class="back" onclick="go('kb')">‹ База</span><h1>${x.ic} ${x.t}</h1><div class="card">${x.b.startsWith("__CHECK:")?checkHTML(x.b.slice(8,-2)):x.b}</div>`;addCopy();scrollTo(0,0)}
+function openArt(id){const x=KB.find(k=>k.id===id);if(!x)return go("kb");app.innerHTML=`<span class="back" onclick="go('kb')">‹ База</span><h1>${x.ic} ${x.t}</h1><div class="card">${x.b.startsWith("__CHECK:")?checkHTML(x.b.slice(8,-2)):x.b}</div>`;addCopy();scrollTo(0,0)}
 function cheat(){
  app.innerHTML=`<h1>Шпаргалки ⚡</h1><div class="card"><b>🚰 Калькулятор воды</b><input id="kg" type="number" inputmode="numeric" placeholder="Вес клиента, кг" oninput="water()"><div id="wl"></div></div><div class="warn">${CHEAT_NOTE}</div>`+CHEAT.map(c=>`<details><summary>${c.ic} ${c.t}</summary><table>${c.rows.map(r=>`<tr><td class="mut">${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join("")}</table></details>`).join("");
 }
@@ -663,25 +674,25 @@ function next(){cur.lock=0;cur.i++;if(cur.i<cur.pool.length)showQ();else finish(
 function finish(){
  const n=cur.pool.length,score=Math.round(cur.ok/n*100);
  const r={name:user.name,role:ACCN[effAcc()]||roleName[user.role],city:user.city,week:week(),date:new Date().toLocaleString("ru-RU"),ok:cur.ok,n,score,wrong:cur.wrong.join(" | "),train:cur.train?1:0};
- const res=S.get("res",[]);res.push(r);S.set("res",res);send(r);
+ r.sent=0;const res=S.get("res",[]);res.push(r);S.set("res",res);
  app.innerHTML=`<div class="big">${score}%</div><p style="text-align:center" class="mut">${cur.ok} из ${n} правильно${cur.train?" · тренировочный":""}</p>
  <div class="card ${score>=80?"good":score>=60?"warn":"stop"}">${score>=80?"Отлично! 💪":score>=60?"Неплохо, но есть что повторить.":"Нужно повторить базу знаний."}</div>
+ <div id="ts"></div>
  ${cur.wrong.length?`<h2>Ошибки — повторить</h2>`+cur.wrong.map(w=>`<div class="card">${esc(w)}</div>`).join(""):""}
  <button class="btn ghost" onclick="go('tests')">Готово</button>`;
+ sendTest(r.date);
 }
-function send(r){post(Object.assign({type:"test"},r))}
+async function sendTest(date){const r=S.get("res",[]).find(x=>x.date===date);if(!r)return;const show=h=>{const b=$("#ts");if(b)b.innerHTML=h};
+ show('<p class="mut" style="text-align:center">Сохраняю результат…</p>');
+ try{await post(Object.assign({type:"test"},r));const all=S.get("res",[]);all.forEach(x=>{if(x.date===date)x.sent=1});S.set("res",all);show('<p class="mut" style="text-align:center">✓ Результат сохранён</p>')}
+ catch(e){show(`<div class="stop">Не сохранилось, нажмите ещё раз.<br><span class="mut">${esc(e.message)}</span><button class="btn" onclick="sendTest('${esc(date)}')">Сохранить результат</button></div>`)}}
+async function resendTests(){if(!initData())return;for(const r of S.get("res",[]).filter(x=>x.sent===0))await sendTest(r.date)}
 function me(){
- const ea=effAcc();app.innerHTML=`<h1>Профиль</h1><div class="card"><b>${esc(user.name)}</b><br><span class="mut">${ea?"Доступ: "+(ACCN[S.get("acc")]||""):roleName[user.role]+" · доступ ещё не подтверждён"} · ${esc(user.city)}</span><br><span class="mut">Доступ выдаёт владелец. От него зависят разделы, база знаний и тесты.</span></div>
- <button class="btn ghost" onclick="if(confirm('Сменить имя/роль?')){localStorage.removeItem('kt_user');user=null;render()}">Сменить имя или роль</button>
+ const ea=effAcc();app.innerHTML=`<h1>Профиль</h1><div class="card"><b>${esc(user.name)}</b><br><span class="mut">${ea?"Доступ: "+(ACCN[S.get("acc")]||""):"Запрошена роль: "+roleName[user.role]+" · доступ ещё не подтверждён"} · ${esc(user.city)}</span><br><span class="mut">Доступ выдаёт владелец. От него зависят разделы, база знаний и тесты.</span></div>
+ ${ea?"":`<button class="btn ghost" onclick="localStorage.removeItem('kt_user');user=null;render()">Сменить имя или роль</button>`}
  
  <p class="mut" style="margin-top:20px">Версия ${CONFIG.VERSION} · результаты ${CONFIG.SCRIPT_URL?"отправляются в таблицу":"пока хранятся только на этом телефоне"}</p>`;
 }
-function owner(){
- if($("#pin").value!==CONFIG.OWNER_PIN){alert("Неверный PIN");return}
- $("#ow").innerHTML=`<div class="card">Результаты всех сотрудников собираются в Google-таблицу «Культ тела — тесты сотрудников», лист «Результаты». Здесь — только попытки с этого телефона.</div>
- <label class="mut">Смотреть базу как:</label><div><span class="chip ${user.role==='a'?'on':''}" onclick="user.role='a';S.set('user',user);render()">Админ</span><span class="chip ${user.role==='m'?'on':''}" onclick="user.role='m';S.set('user',user);render()">Мастер</span></div>`;
-}
-
 const CHECKS={
 p_ems:["Консультация, анамнез, противопоказания","Фото и замеры при необходимости","Клиент снял металл и ремни","Кожа чистая и полностью сухая, БЕЗ геля","Клиент предупреждён сообщать о боли и головокружении","Манипулы сухие, под ними полотенце","Аппликаторы на месте, ремни затянуты","Программа и настройки заданы","Во время: сокращения без резкой боли, манипулы не смещаются","Во время: нет перегрева от RF (Питер), нет влаги на манипулах","Программа остановлена, манипулы сняты, кожа осмотрена","Даны рекомендации, параметры записаны","Следующая процедура назначена (≥ 48 ч)"],
 p_cryo:["Консультация, анамнез, противопоказания","Проверена чувствительность кожи, оценена складка","Выбрана зона и размер манипулы","Фото и замеры","Кожа очищена","Криомембрана закрывает всю зону, без складок","Аппарат без ошибок, вакуум и температура в норме","Манипула установлена, нет чрезмерного натяжения","Параметры по протоколу для этой зоны","Во время: захват, вакуум, температура, кожа под контролем","Во время: клиент не остаётся без контроля","Охлаждение остановлено, манипула снята","Мембрана утилизирована, гель удалён, кожа осмотрена","Лимфодренажный массаж 5–10 минут","Манипула обработана","Рекомендации даны, следующий визит назначен"],
@@ -692,17 +703,54 @@ p_meso:["Консультация, анамнез, противопоказан�
 adm:["Открыла 3 рабочих аккаунта и «Заявки · бот»","До обеда выложила по 2 истории в каждом аккаунте (процедура + свободные слоты на завтра)","Отвечаю клиентам не дольше 5 минут","Ответила всем новым заявкам","Проверила «Кому написать» — повторы за несколько дней","Поставила напоминания на завтра и +3 дня (9:00)","Внесла все записи в журнал, «Кто записал» верно","Проверила окончившиеся абонементы (≈6 дней) — предложила продление","Написала всем, кто не пришёл","Клиентам, которых записал мастер, написала дату следующей записи","Отложки обратной связи новым клиентам на завтра поставлены","Выручка дня сверена с отчётом мастеров в WhatsApp","Нал в беседах WhatsApp сверен в двух городах","Все изменения внесены в журнал до конца смены"],
 open:["Открыл журнал — посмотрел записи на день и процедуры","Аппараты чистые, включены, проверены","Расходники на местах: гель, мембраны, салфетки, простыни, перчатки, антисептик, картриджи","Кушетка чистая, свежая простыня","Москва: телевизоры включены","Гирлянды включены","Температура в кабинете: зимой — обогреватель, летом — кондиционер","Вода для клиентов в подарок — есть в запасе","Коробочка с подарками заполнена","Свет, музыка, запах — приятно","Внешний вид: форма, причёска, борода, парфюм"],
 close:["Все визиты отмечены в журнале (статус, сумма, абонементы)","Следующие записи клиентов внесены","Аппараты очищены от геля, продезинфицированы, выключены","Использованные простыни и салфетки убраны, мусор вынесен","Иглы — в контейнер для острых отходов","Что заканчивается — записано в список на заказ","Телевизоры, гирлянды, обогреватель/кондиционер выключены","Окна закрыты, свет выключен, дверь заперта"],
-gen:["Все поверхности протёрты дезинфекцией","Стеклянные поверхности и зеркала вымыты","Полки протёрты от пыли","Аппараты очищены и вымыты снаружи, манипулы и кабели протёрты","Кушетка проверена и протёрта, грязная настилка забрана в стирку","Пол вымыт, включая под кушеткой и аппаратами","Расходники пополнены","Чего не хватает — записано в список и передано Ире","Мусорные корзины вымыты","Холодильник/шкаф с препаратами проверен: сроки годности"],
+gen:["Все поверхности протёрты дезинфекцией","Стеклянные поверхности и зеркала вымыты","Полки протёрты от пыли","Аппараты очищены и вымыты снаружи, манипулы и кабели протёрты","Кушетка проверена и протёрта, грязная настилка забрана в стирку","Пол вымыт, включая под кушеткой и аппаратами","Расходники пополнены","Чего не хватает — записано в список и передано управляющей","Мусорные корзины вымыты","Холодильник/шкаф с препаратами проверен: сроки годности"],
 visit:["Встретил, представился, назвал клиента по имени","Проводил до кабинета, познакомился","Выяснил задачу и срок результата","Проверил противопоказания","Осмотрел зону, дал рекомендацию","Во время процедуры рассказал о процедуре","Рассказал о воде, питании и жиросжигателях","Предложил абонемент","Клиент вытянул подарок из коробочки — выдал","Дал водичку в подарок","Ещё раз про абонемент","Записал на следующий раз","Проводил до двери"]};
 const CHECK=CHECKS.adm.concat(CHECKS.open,CHECKS.close,CHECKS.gen,CHECKS.visit);
 function checkHTML(key){const list=CHECKS[key],k="chk_"+key+"_"+msk(),st=S.get(k,{});
  const done=list.filter((_,i)=>st[i]).length;
- return `<p class="mut">Отмечайте по ходу. Сбрасывается каждый день. Выполнено: <b id="cn">${done}</b> из ${list.length}</p>`+list.map((c,i)=>`<label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0;flex:none" ${st[i]?"checked":""} onchange="const s=S.get('${k}',{});s[${i}]=this.checked;S.set('${k}',s);$('#cn').textContent=Object.values(s).filter(Boolean).length;sendCheck('${key}',s)">${c}</label>`).join("")}
-function sendCheck(key,s){if(key.startsWith("p_"))return;const l=CHECKS[key];post({type:"check",key,date:msk(),done:l.filter((_,i)=>s[i]).length,total:l.length,left:l.filter((_,i)=>!s[i])})}
+ return `<p class="mut">Отмечайте по ходу. Сбрасывается каждый день. Выполнено: <b id="cn">${done}</b> из ${list.length}</p><div id="cs">${key.startsWith("p_")||initData()?"":`<div class="warn">Откройте приложение через бота @kult_tela_team_bot, иначе отметки не сохранятся</div>`}</div>`+list.map((c,i)=>`<label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0;flex:none" ${st[i]?"checked":""} onchange="const s=S.get('${k}',{});s[${i}]=this.checked;S.set('${k}',s);$('#cn').textContent=Object.values(s).filter(Boolean).length;sendCheck('${key}',s)">${c}</label>`).join("")}
+const CQ={},CB={}; // очередь: уходит только последнее состояние чек-листа
+function sendCheck(key,s){if(key.startsWith("p_"))return;const l=CHECKS[key];CQ[key]={type:"check",key,date:msk(),done:l.filter((_,i)=>s[i]).length,total:l.length,left:l.filter((_,i)=>!s[i])};flushCheck(key)}
+async function flushCheck(key){if(CB[key])return;CB[key]=1;const show=h=>{const b=$("#cs");if(b)b.innerHTML=h};show('<p class="mut">Сохраняю…</p>');
+ try{while(CQ[key]){const p=CQ[key];CQ[key]=null;try{await post(p)}catch(e){CQ[key]=CQ[key]||p;throw e}}show('<p class="mut">✓ Сохранено</p>')}
+ catch(e){show(`<div class="stop">Не сохранилось, нажмите ещё раз.<br><span class="mut">${esc(e.message)}</span><button class="btn" onclick="flushCheck('${key}')">Сохранить отметки</button></div>`)}
+ CB[key]=0}
+/* ===== ЗАДАЧИ ПО ДАТАМ ===== */
+async function loadTasks(){if(!initData()||!effAcc())return;try{const d=await api({a:"tasks"}),b=$("#tk");if(b&&d.tasks)b.innerHTML=d.tasks.map(taskCard).join("")}catch(e){}}
+function taskCard(t){const id=esc(t.id);return `<div class="card warn" data-task="${id}"><b>${/вод/i.test(t.text)?"💧":"📌"} ${esc(t.text)}</b>${t.city?` <span class="chip">${esc(t.city)}</span>`:""}<br><span class="mut">Срок ${esc(t.due.split("-").reverse().slice(0,2).join("."))}${t.note?" · "+esc(t.note):""}</span><button class="btn" onclick="taskDone('${id}',this)">✅ Сделано</button></div>`}
+async function taskDone(id,btn){const c=btn.closest(".card");btn.disabled=true;btn.textContent="Сохраняю…";
+ try{const d=await api({a:"taskdone",id});if(!d.ok)throw new Error(d.error||"");c.className="card good";c.innerHTML="✅ Отмечено, спасибо!"}
+ catch(e){btn.disabled=false;btn.textContent="Не сохранилось, нажмите ещё раз"}}
+/* ===== РАЗДЕЛ ВЛАДЕЛЬЦА (данные отдаёт сервер только владельцу) ===== */
+const MON=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const nf=n=>n==null?"—":Math.round(n).toLocaleString("ru-RU"),rub=n=>n==null?"—":nf(n)+" ₽",pct=n=>n==null?"—":Math.round(n*100)+"%";
+const bar=v=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,(v||0)*100))}%"></i></div>`;
+const kv=a=>`<table>${a.filter(Boolean).map(r=>`<tr><td class="mut">${r[0]}</td><td style="text-align:right;white-space:nowrap"><b>${r[1]}</b></td></tr>`).join("")}</table>`;
+async function ownerView(){
+ app.innerHTML=`<span class="back" onclick="go('home')">‹ Главная</span><h1>Мои студии 👑</h1><div id="ov"><p class="mut">Загружаю цифры…</p></div>`;scrollTo(0,0);
+ let d;try{d=await api({a:"owner"})}catch(e){const b=$("#ov");if(b)b.innerHTML='<div class="stop">Не получилось загрузить. Проверьте связь<button class="btn" onclick="ownerView()">Нажмите ещё раз</button></div>';return}
+ const box=$("#ov");if(!box)return;if(d.error){box.innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
+ const M=d.money,row=t=>M.rows.find(r=>r.t.startsWith(t))||{},m=+d.today.slice(3)-1,cur=MON[m],prev=MON[(m+11)%12],pr=row("Чистая прибыль"),goal=row("Цель чистой").all;
+ const studio=(c,k)=>{const s=M.studios[c]||{};return `<div class="card"><b>${c}</b><div class="big" style="font-size:30px;text-align:left;margin:4px 0">${rub(s.kassa)}</div><span class="mut">касса · ${pct(s.pct)} от плана ${rub(s.plan)}</span>${bar(s.pct)}${kv([["Прогноз на конец месяца",rub(s.forecast)],s.left>0?["Нужно в день до плана",rub(s.perDay)]:["План","выполнен ✅"],["Чистая прибыль",rub(pr[k])],["Визитов",nf(row("Визитов")[k])],["Новых клиентов",nf(row("Новых")[k])],["Продажи абонементов",rub(row("Продажи")[k])]])}${s.noStatus?`<div class="warn">Прошедших записей без статуса: <b>${nf(s.noStatus)}</b></div>`:""}</div>`};
+ const cmp=["Касса","Продажи","Расходы","Чистая прибыль","Рентабельность","Визитов","Новых","Зарплата","Админы","Реклама"].map(row).filter(r=>r.t);
+ const open=p=>p.works?p.checks.filter(c=>!c.total||c.done<c.total):[],noT=d.people.filter(p=>p.test==null),noC=d.people.filter(p=>open(p).length);
+ const dyn=p=>p.test==null?"":p.prev==null?"":p.test>p.prev?` <span style="color:var(--ok)">▲ +${p.test-p.prev}</span>`:p.test<p.prev?` <span style="color:var(--bad)">▼ −${p.prev-p.test}</span>`:" ＝";
+ box.innerHTML=`${M.monthOk?"":'<div class="warn">В отчёте владельца выбран не текущий месяц, цифры ниже могут быть старыми</div>'}
+ <div class="card"><b>Чистая прибыль, ${cur}</b><div class="big" style="font-size:38px;text-align:left;margin:4px 0">${rub(pr.all)}</div><span class="mut">${pct(goal?pr.all/goal:null)} от цели ${rub(goal)}</span>${bar(goal?pr.all/goal:0)}<span class="mut">За весь ${prev}: ${rub(pr.prev)}</span></div>
+ ${studio("Москва","m")}${studio("Питер","p")}
+ <h2>Всего и прошлый месяц</h2><div class="card"><table><tr><th></th><th style="text-align:right">${cur}, на сегодня</th><th style="text-align:right">${prev}, весь</th></tr>${cmp.map(r=>{const f=r.t.startsWith("Рентаб")?pct:nf;return `<tr><td class="mut">${esc(r.t)}</td><td style="text-align:right;white-space:nowrap"><b>${f(r.all)}</b></td><td style="text-align:right;white-space:nowrap">${f(r.prev)}</td></tr>`}).join("")}</table></div>
+ <h2>Команда сегодня, ${esc(d.today)}</h2><div class="card">${kv([["Москва, мастер",esc(d.shift.msk||"выходной")],["Питер, мастер",esc(d.shift.spb||"выходной")],["Админ смены",esc(d.shift.admin||"не указан")]])}</div>
+ ${d.tasks.length?`<h3>Задачи, которые ещё не отметили</h3>`+d.tasks.map(taskCard).join(""):""}
+ ${d.waiting.length?`<div class="warn">Ждут доступа: <b>${esc(d.waiting.join(", "))}</b>. Подтвердите в «Работа» → «Команда»</div>`:""}
+ ${!d.people.length?'<div class="warn">Пока никто из сотрудников не подключён, поэтому чек-листов и тестов нет. Пусть каждый откроет бота @kult_tela_team_bot, нажмёт «Старт» и войдёт под своим именем, а вы подтвердите доступ.</div>':
+ `<div class="card ${noC.length?"warn":"good"}">${noC.length?"❌ Чек-листы ещё не закрыты: <b>"+esc(noC.map(p=>p.name).join(", "))+"</b>":"✅ Чек-листы закрыты"}</div><div class="card ${noT.length?"warn":"good"}">${noT.length?"❌ Не прошли тест недели: <b>"+esc(noT.map(p=>p.name).join(", "))+"</b>":"✅ Тест недели прошли все"}</div>`+
+ d.people.map(p=>`<div class="card"><b>${esc(p.name)}</b> <span class="mut">${esc(ACCN[p.acc]||p.acc)} · ${esc(p.city)}${p.works===false?" · не на смене":""}</span>${kv(p.checks.map(c=>[esc(c.t),c.total&&c.done>=c.total?"✅":c.total?`${c.done} из ${c.total}`:p.works===false?"—":"не открыт"]).concat([["Тест недели",p.test!=null?p.test+"%"+dyn(p):p.last?`не пройден, был ${p.last.score}%`:"не пройден"]]))}</div>`).join("")}
+ <button class="btn ghost" onclick="ownerView()">Обновить</button><p class="mut">Деньги на ${esc(M.at)}, обновляются раз в 5 минут. Прошлый месяц показан целиком, поэтому текущий пока меньше.</p>`;
+}
 
 /* ===== ГРАФИК И ЗАПИСЬ ===== */
 const initData=()=>{try{return tg&&tg.initData||""}catch(e){return ""}};
-async function api(params){const u=CONFIG.SCRIPT_URL+"?"+new URLSearchParams(Object.assign({init:initData()},params));const r=await fetch(u);return r.json()}
+async function api(params){const u=CONFIG.SCRIPT_URL+"?"+new URLSearchParams(Object.assign({init:initData()},params));const r=await fetch(u);if(!r.ok)throw new Error("Сервер не ответил");return r.json()}
 function ask(text){return new Promise(r=>{try{if(tg&&tg.showConfirm)return tg.showConfirm(text,r)}catch(e){}r(confirm(text))})}
 let schedCache=null;
 let ME=null;
@@ -716,13 +764,13 @@ async function sched(){
  if(ME.error){$("#wk").innerHTML=`<div class="warn">${esc(ME.error)}</div>`;return}
  if(ME.acc==="ожидает"){$("#wk").innerHTML=`<div class="warn">⏳ ${esc(ME.name)}, владелец ещё не подтвердил ваш доступ. Как только подтвердит — придёт сообщение в боте. База знаний и тесты работают уже сейчас.</div>`;return}
  const EA=effAcc()||ME.acc;
- const tiles=[{k:"__sched",t:"📅 График и записи"},{k:"__book",t:"➕ Записать клиента"}].concat((ME.menu||[]).filter(x=>!VIEWACC[x.k]||VIEWACC[x.k].includes(EA)));
+ const tiles=(EA==="владелец"?[{k:"__owner",t:"👑 Мои студии"}]:[]).concat([{k:"__sched",t:"📅 График и записи"},{k:"__book",t:"➕ Записать клиента"}],(ME.menu||[]).filter(x=>!VIEWACC[x.k]||VIEWACC[x.k].includes(EA)));
  if(EA==="управляющий"||EA==="владелец")tiles.push({k:"__team",t:"👥 Команда"});
  const groups={"мастер":"Рабочее место мастера","админ":"Рабочее место администратора","управляющий":"Рабочее место управляющей","владелец":"Кабинет владельца"};
  $("#wk").innerHTML=(ME.acc==="владелец"?`<div class="card"><span class="mut">👁 Смотреть как:</span><br>${["владелец","управляющий","админ","мастер"].map(a=>`<span class="chip ${a===EA?"on":""}" onclick="S.set('viewas','${a}'==='владелец'?null:'${a}');render()">${ACCN[a]}</span>`).join("")}<br><span class="mut">Так видят приложение сотрудники с этим доступом: разделы, база знаний и тесты.</span></div>`:"")+`<h2>${groups[EA]}</h2><p class="mut">${esc(ME.name)}</p><div class="grid">${tiles.map(x=>`<div class="card tap" onclick="openW('${x.k}')"><div class="t">${x.t}</div></div>`).join("")}</div>`;
 }
 function backW(){return `<span class="back" onclick="go('sched')">‹ Работа</span>`}
-function openW(k){if(k==="__sched")return schedView();if(k==="__book")return bookForm();if(k==="__team")return teamView();return sheetView(k)}
+function openW(k){if(k==="__owner")return ownerView();if(k==="__sched")return schedView();if(k==="__book")return bookForm();if(k==="__team")return teamView();return sheetView(k)}
 function cityPick(fn){return ME&&ME.acc!=="мастер"?`<div style="margin:6px 0">${["Москва","Питер"].map(c=>`<span class="chip ${c===(window._city||"Москва")?"on":""}" onclick="window._city='${c}';${fn}">${c}</span>`).join("")}</div>`:""}
 async function schedView(){
  app.innerHTML=backW()+`<h1>График 📅</h1><button class="btn" onclick="bookForm()">➕ Записать клиента</button><div id="sc"><p class="mut">Загружаю график…</p></div>`;scrollTo(0,0);
@@ -749,7 +797,7 @@ async function sheetView(k,q){
  try{const d=await api(Object.assign({a:"view",v:k,city:window._city||"Москва"},q||{}));
   if(d.error){$("#sv").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
   window._rows=d.rows;window._head=d.head;window._kind=k;
-  $("#sv").innerHTML=`<h1>${esc(d.title)}</h1>${(k==="abon")?cityPick(`sheetView('${k}')`):""}<input placeholder="🔎 Поиск" oninput="drawRows(this.value)"><div id="rw"></div><a class="btn ghost" style="text-align:center;text-decoration:none" href="${d.url}" target="_blank">Открыть в таблице ↗</a>`;
+  $("#sv").innerHTML=`<h1>${esc(d.title)}</h1>${(k==="abon")?cityPick(`sheetView('${k}')`):""}<input placeholder="🔎 Поиск" oninput="drawRows(this.value)"><div id="rw"></div><a class="btn ghost" style="text-align:center;text-decoration:none" href="${/^https:\/\/docs\.google\.com\//.test(d.url)?esc(d.url):"#"}" target="_blank">Открыть в таблице ↗</a>`;
   drawRows("");
  }catch(e){$("#sv").innerHTML='<div class="warn">Не получилось загрузить. Попробуйте ещё раз</div>'}
 }
@@ -770,7 +818,7 @@ async function teamView(){
  app.innerHTML=backW()+`<h1>Команда 👥</h1><div id="tv"><p class="mut">Загружаю…</p></div>`;scrollTo(0,0);
  try{const d=await api({a:"team"});if(d.error){$("#tv").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
   $("#tv").innerHTML=d.staff.map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="mut">${esc(s.role)} · ${esc(s.city)}</span><br>
-  Доступ: ${d.canEdit?`<select onchange="setAcc('${s.id}',this.value)">${["ожидает","мастер","админ","управляющий","уволен"].map(a=>`<option ${a===s.acc?"selected":""}>${a}</option>`).join("")}</select>`:`<b>${esc(ACCN[s.acc]||s.acc)}</b>`}
+  Доступ: ${d.canEdit&&s.acc!=="владелец"?`<select onchange="setAcc('${s.id}',this.value)">${["ожидает","мастер","админ","управляющий","уволен"].map(a=>`<option ${a===s.acc?"selected":""}>${a}</option>`).join("")}</select>`:`<b>${esc(ACCN[s.acc]||s.acc)}</b>`}
   <br><span class="mut">Тест:</span> ${esc(s.test)}<br><span class="mut">Чек-листы сегодня:</span> ${s.checks.length?esc(s.checks.join(", ")):"—"}${s.active?"":" · <b>отключён</b>"}</div>`).join("");
  }catch(e){$("#tv").innerHTML='<div class="warn">Не получилось загрузить</div>'}}
 async function setAcc(id,acc){try{const d=await api({a:"setacc",id,acc});if(!d.ok)alert(d.error)}catch(e){alert("Нет связи")}}
@@ -807,9 +855,8 @@ async function doBook(force){
 
 function addCopy(){document.querySelectorAll(".scr").forEach(el=>{const b=document.createElement("button");b.className="chip";b.textContent="📋 Скопировать";b.style.border="0";b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(el.firstChild.textContent.trim());b.textContent="✓ Скопировано"};el.appendChild(document.createElement("br"));el.appendChild(b)})}
 function water(){const kg=+$("#kg").value;$("#wl").innerHTML=kg?`Норма: <b>${(kg*0.03).toFixed(1)} л</b> в день, в день процедуры — <b>${(kg*0.035).toFixed(1)} л</b>`:""}
-if(user)post({type:"reg"});
 render();
-if(user)syncAcc();
+if(user){reg();syncAcc();resendTests()}
 </script>
 </body>
 </html>
