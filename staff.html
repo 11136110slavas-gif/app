@@ -794,7 +794,7 @@ async function api(params){const u=CONFIG.SCRIPT_URL+"?"+new URLSearchParams(Obj
 const MC={}; // уже загруженное: показываем сразу, обновляем в фоне
 async function swr(key,params,draw,keep){let old=MC[key]||(keep?S.get("c_"+key,null):null);if(old){MC[key]=old;draw(old)}
  const was=old&&JSON.stringify(old);
- try{const d=await api(params);if(d.error){draw(d);return}MC[key]=d;if(keep)S.set("c_"+key,d);if(!was||JSON.stringify(d)!==was)draw(d)}catch(e){if(!old)draw(null)}}
+ try{const d=await api(params);if(d.error){draw(d);return}if(was&&JSON.stringify(d)===was)return;MC[key]=d;if(keep)S.set("c_"+key,d);draw(d)}catch(e){if(!old)draw(null)}}
 const failBox=again=>`<div class="stop">Не получилось загрузить. Проверьте связь<button class="btn" onclick="${again}">Нажмите ещё раз</button></div>`;
 function ask(text){return new Promise(r=>{try{if(tg&&tg.showConfirm)return tg.showConfirm(text,r)}catch(e){}r(confirm(text))})}
 let schedCache=null;
@@ -849,9 +849,14 @@ function drawSheet(k,d){{
 function drawRows(f){f=(f||"").toLowerCase();const H=window._head,R=window._rows.filter(r=>!f||r.join(" ").toLowerCase().includes(f));
  if(window._cards)return $("#rw").innerHTML=window._cards.filter(c=>!f||JSON.stringify(c).toLowerCase().includes(f)).map(c=>`<div class="card"><b>${esc(c.t)}</b>${c.s?`<br><span class="mut">${esc(c.s)}</span>`:""}<table>${c.rows.map(r=>`<tr><td class="mut">${esc(/мастер/.test(c.s||"")&&r[0]==="Премия за записи"?"Премия за соревнование":r[0])}</td>${r.slice(1).map((x,j)=>`<td style="text-align:right;white-space:nowrap">${j?`<span class="mut">${esc(x)}</span>`:`<b>${esc(x)}</b>`}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")||'<p class="mut">Пусто</p>';
  if(window._kind==="kom")return $("#rw").innerHTML=R.map((r,i)=>komCard(r,i)).join("")||'<div class="good">Сегодня писать никому не нужно 🎉</div>';
+ if(!H&&R.some(r=>r.filter(x=>String(x).trim()).length>4))return $("#rw").innerHTML=wideRows(R);
  if(!H)return $("#rw").innerHTML=`<div class="card" style="overflow-x:auto"><table>${R.map(r=>{let n=r.length;while(n>1&&!String(r[n-1]).trim())n--;return n===1?`<tr><td colspan="12">${esc(r[0])}</td></tr>`:`<tr>${r.slice(0,n).map((c,j)=>`<td${j?"":' class="mut"'}>${esc(c)}</td>`).join("")}</tr>`}).join("")}</table></div>`;
  $("#rw").innerHTML=R.slice(0,150).map(r=>`<div class="card"><b>${esc(r[0])} ${esc(r[1]||"")}</b>${r.map((c,j)=>j>1&&c?`<br><span class="mut">${esc(H[j]||"")}:</span> ${esc(c)}`:"").join("")}</div>`).join("")||'<p class="mut">Пусто</p>';
 }
+/* широкая таблица на телефоне: каждая строка отдельной карточкой */
+function wideRows(R){let h=null;return R.map(r=>{const v=r.map(x=>String(x).trim()),n=v.filter(Boolean).length;if(n>4&&!/\d/.test(v.join(""))){h=v;return ""}
+ if(h&&n>=4){if(v.slice(1).every(x=>!x||x==="–"||x==="-"))return "";return `<div class="card"><b>${esc(h[0].replace(", ₽",""))}: ${esc(v[0])}</b>${kv(v.slice(1).map((x,j)=>x&&h[j+1]?[esc(h[j+1]),esc(x)]:null))}</div>`}
+ if(n===1)return `<p class="mut">${esc(v.find(Boolean))}</p>`;return `<div class="card">${v.filter(Boolean).map((x,j)=>j?` · <b>${esc(x)}</b>`:`<span class="mut">${esc(x)}</span>`).join("")}</div>`}).join("")}
 function komCard(r,i){const nick=(r[3].match(/@([A-Za-z0-9_]{4,})/)||[])[1];window._kom=window._kom||{};window._kom[i]=r;
  return `<div class="card"><span class="chip ${r[0]==="1"?"on":""}">${r[0]==="1"?"срочно":r[0]==="2"?"важно":"план"}</span> <b>${esc(r[1])}</b><br>${esc(r[3])} · ${esc(r[2])} · ${esc(r[4])}<br><span class="mut">${esc(r[5])}${r[8]?" · последний контакт "+esc(r[8]):""}${r[9]?" · пишет "+esc(r[9]):""}</span>
  ${r[7]?`<div class="card scr" style="margin:8px 0">${esc(r[7])}</div><span class="chip" onclick="navigator.clipboard&&navigator.clipboard.writeText(window._kom[${i}][7]);this.textContent='✓ Скопировано'">📋 Скопировать текст</span>`:""}
