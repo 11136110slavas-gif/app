@@ -7,8 +7,8 @@
 <style>
 :root{--bg:#0A1224;--card:#121D35;--card2:#18264A;--line:#243458;--tx:#F2F5FB;--mut:#8D9BB8;--acc:#7FB3FF;--ok:#4CD38A;--bad:#FF6B6B;--warn:#F5C26B}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:rgba(10,18,36,.92);backdrop-filter:blur(14px);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+html,body{overscroll-behavior-y:none;margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:38px;height:38px;border-radius:10px;background:#fff;color:var(--bg);font-weight:800;display:grid;place-items:center;letter-spacing:-1px}
 .brand b{font-size:15px;letter-spacing:2px}.brand small{display:block;color:var(--mut);font-size:12px;letter-spacing:0}
@@ -16,9 +16,10 @@ header{position:sticky;top:0;z-index:5;background:rgba(10,18,36,.92);backdrop-fi
 main{padding:14px 14px 100px;max-width:720px;margin:0 auto}
 h1{font-size:24px;margin:6px 0 4px}h2{font-size:19px;margin:18px 0 8px}h3{font-size:16px;margin:14px 0 6px;color:var(--acc)}
 p{margin:6px 0}ul,ol{margin:6px 0;padding-left:20px}li{margin:3px 0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;overflow-x:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;overflow-wrap:break-word}
+.card:has(table){overflow-x:auto}
 #sro{position:sticky;top:62px;z-index:4;background:var(--bg);padding:2px 0;max-height:45vh;overflow-y:auto}
-.tap{cursor:pointer;display:flex;align-items:center;gap:12px}.tap:active{transform:scale(.99);background:var(--card2)}
+.tap{cursor:pointer;display:flex;align-items:center;gap:12px}.tap:active,.btn:active,.chip:active,.opt:active{opacity:.65}
 .ic{font-size:22px;width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none}
 .tap .t{font-weight:600}.tap .s{font-size:13px;color:var(--mut)}.arr{margin-left:auto;color:var(--mut)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -32,10 +33,9 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}td,th{bord
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:600;background:var(--acc);color:var(--bg);margin:10px 0;cursor:pointer}
 .btn.ghost{background:var(--card2);color:var(--tx)}
 input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px;margin:6px 0}
-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,18,36,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 nav button{flex:1;background:none;border:0;color:var(--mut);font-size:11px;padding:4px 0;cursor:pointer}
 nav button span{display:block;font-size:21px}nav button.on{color:var(--acc)}
-.back{color:var(--acc);cursor:pointer;font-size:15px;margin:4px 0 8px;display:inline-block}
 .opt{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--tx);padding:13px;border-radius:12px;margin:8px 0;font-size:15px;cursor:pointer}
 .opt.r{border-color:var(--ok);background:rgba(76,211,138,.15)}.opt.w{border-color:var(--bad);background:rgba(255,107,107,.15)}
 .bar{height:6px;background:var(--card2);border-radius:6px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--acc)}
@@ -43,6 +43,12 @@ nav button span{display:block;font-size:21px}nav button.on{color:var(--acc)}
 .mut{color:var(--mut);font-size:13px}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
 summary{font-weight:600;cursor:pointer}
+nav button:disabled{opacity:.3}#nb{color:var(--tx)}#nb span{font-size:34px;line-height:27px;height:32px;font-weight:700}
+#ld{position:fixed;top:0;left:0;height:3px;width:35%;background:var(--acc);z-index:9;display:none;animation:ld 1s linear infinite}#ld.on{display:block}
+@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+#msg{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:none}
+#dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);display:flex;align-items:center;padding:20px}#dlg .card{width:100%;max-width:420px;margin:auto}
+button,.tap,.chip,label,summary{touch-action:manipulation}
 .hl{background:rgba(127,179,255,.25);border-radius:3px}
 </style>
 </head>
@@ -50,18 +56,27 @@ summary{font-weight:600;cursor:pointer}
 <header><div class="brand"><div class="logo">КТ</div><div><b>КУЛЬТ ТЕЛА</b><small>База знаний команды</small></div><div class="who" id="who"></div></div></header>
 <main id="app"></main>
 <nav id="nav">
+<button id="nb" onclick="back()" disabled><span>‹</span>Назад</button>
 <button data-p="home" class="on"><span>🏠</span>Главная</button>
 <button data-p="kb"><span>📚</span>База</button>
 <button data-p="sched"><span>💼</span>Работа</button>
-<button data-p="cheat"><span>⚡</span>Шпаргалки</button>
 <button data-p="tests"><span>✅</span>Тесты</button>
 <button data-p="me"><span>👤</span>Я</button>
 </nav>
+<div id="ld"></div><div id="msg"></div>
+<script>
+/* Мост к Telegram без скачивания telegram.org: сразу говорим «готово», чтобы Telegram убрал заставку */
+const TGE={};
+function tgSend(t,d){try{d=d||{};if(window.TelegramWebviewProxy)TelegramWebviewProxy.postEvent(t,JSON.stringify(d));else if(window.external&&"notify" in window.external)window.external.notify(JSON.stringify({eventType:t,eventData:d}));else if(window.parent!==window)window.parent.postMessage(JSON.stringify({eventType:t,eventData:d}),"*");else return false;return true}catch(e){return false}}
+(function(){const rx=(t,d)=>{try{TGE[t]&&TGE[t](d)}catch(e){}};window.Telegram=window.Telegram||{};Telegram.WebView={receiveEvent:rx};window.TelegramGameProxy={receiveEvent:rx};window.TelegramGameProxy_receiveEvent=rx;
+ addEventListener("message",e=>{if(e.source!==window.parent||typeof e.data!=="string")return;try{const m=JSON.parse(e.data);m.eventType&&rx(m.eventType,m.eventData)}catch(x){}});
+ tgSend("web_app_ready");tgSend("web_app_expand");tgSend("web_app_setup_swipe_behavior",{allow_vertical_swipe:false});tgSend("web_app_set_header_color",{color:"#0A1224"});tgSend("web_app_set_background_color",{color:"#0A1224"})})();
+</script>
 <script>
 /* ================= НАСТРОЙКИ =================
    SCRIPT_URL — веб-приложение Apps Script «Командный бот» (таблица «Культ тела — команда»).
    Роли и доступы проверяет только сервер. */
-const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.0"};
+const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.1"};
 
 /* ================= БАЗА ЗНАНИЙ =================
    role: a — админы, m — мастера, all — все */
@@ -611,11 +626,12 @@ const TEST_LEN=15;
 const $=s=>document.querySelector(s), app=$("#app");
 /* Подпись входа берём из адреса страницы сами: приложение открывается, даже если telegram.org грузится долго или недоступен */
 const HASH_INIT=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");if(h)sessionStorage.setItem("kt_init",h);return h||sessionStorage.getItem("kt_init")||""}catch(e){return ""}})();
-let tg=null;
-(function(){const sc=document.createElement("script");sc.src="https://telegram.org/js/telegram-web-app.js";sc.async=true;
- sc.onload=()=>{try{tg=window.Telegram&&Telegram.WebApp;if(!tg)return;tg.ready();tg.expand();tg.setHeaderColor&&tg.setHeaderColor("#0A1224");
-  const BB=tg.BackButton;if(BB&&tg.initData){const upd=()=>document.querySelector("#app .back")?BB.show():BB.hide();BB.onClick(()=>{const b=document.querySelector("#app .back");b&&b.click()});new MutationObserver(upd).observe($("#app"),{childList:true});upd()}
-  if(!HASH_INIT&&tg.initData&&user){render();boot()}}catch(e){}};document.head.appendChild(sc)})();
+TGE.back_button_pressed=()=>back();
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^='https://']");if(!a)return;const u=new URL(a.href);if(u.hostname==="t.me"?tgSend("web_app_open_tg_link",{path_full:u.pathname+u.search}):tgSend("web_app_open_link",{url:u.href}))e.preventDefault()});
+function buzz(k){tgSend("web_app_trigger_haptic_feedback",k==="light"?{type:"impact",impact_style:"light"}:{type:"notification",notification_type:k})}
+/* копирование: в некоторых версиях Telegram обычный способ запрещён, тогда копируем запасным */
+(function(){const old=navigator.clipboard,f=t=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()};
+ const w=async t=>{try{if(!old)throw 0;await old.writeText(t)}catch(e){f(t)}};try{Object.defineProperty(navigator,"clipboard",{value:{writeText:w},configurable:true})}catch(e){}})();
 const S={get(k,d){try{return JSON.parse(localStorage.getItem("kt_"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("kt_"+k,JSON.stringify(v))}catch(e){}}};
 let user=S.get("user",null), page="home", cur=null;
 const roleName={a:"Администратор",m:"Мастер"};
@@ -631,13 +647,14 @@ const EFFROLES={"мастер":["m"],"админ":["a"],"управляющий"
 function effAcc(){const a=S.get("acc",null);if(!a||a==="ожидает")return null;return a==="владелец"&&S.get("viewas",null)||a}
 function myRoles(){const e=effAcc();return e?EFFROLES[e]||[]:[]} // без подтверждения сервера — только общие разделы
 const mine=x=>x.role==="all"||x.r==="all"||myRoles().includes(x.role)||myRoles().includes(x.r);
-function wipe(){["me","sched"].forEach(k=>{localStorage.removeItem("kt_c_"+k);delete MC[k]})}
-async function syncAcc(force){if(!initData()||!user)return;let d;try{d=await api({a:"me"})}catch(e){return}
+function wipe(){try{Object.keys(localStorage).filter(k=>k.startsWith("kt_c_")).forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(MC).forEach(k=>delete MC[k]);for(const k in FT)delete FT[k]}
+function checkUid(){if(!initData())return;let id="";try{id=String(JSON.parse(new URLSearchParams(initData()).get("user")).id)}catch(e){return}const was=S.get("uid",null);if(was&&was!==id){wipe();["user","acc","viewas"].forEach(k=>localStorage.removeItem("kt_"+k));user=null}S.set("uid",id)}
+async function syncAcc(force){if(!initData()||!user)return;let d;try{d=await load("me",{a:"me"},!!S.get("c_me",null))}catch(e){return}
  if(d.error&&/войдите/i.test(d.error)&&!force){wipe();return reg(true)}
  const old=S.get("acc",null),on=user.name+user.city;S.set("acc",d.acc||null);if(d.acc!=="владелец")S.set("viewas",null);
- if(d.acc&&d.acc!=="ожидает"){user.name=d.name||user.name;user.city=d.city||user.city;S.set("user",user);MC.me=d;S.set("c_me",d);ME=d}else wipe();
- if((force||old!==(d.acc||null)||on!==user.name+user.city)&&(page==="home"||page==="me"))render();else if(page==="home")drawTasks()}
-function boot(){syncAcc();resendTests()}
+ if(d.acc&&d.acc!=="ожидает"){user.name=d.name||user.name;user.city=d.city||user.city;S.set("user",user);ME=d}else wipe();
+ if((force||old!==(d.acc||null)||on!==user.name+user.city)&&(page==="me"||page==="home"&&!($("#q")&&$("#q").value)))render();else if(page==="home")drawTasks()}
+function boot(){if(effAcc())warm();syncAcc().then(warm);resendTests()}
 function week(d=new Date()){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return t.getUTCFullYear()+"-W"+String(Math.ceil(((t-y)/864e5+1)/7)).padStart(2,"0")}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
@@ -649,11 +666,19 @@ function login(){
  <div class="grid" style="margin-top:8px"><button class="btn" onclick="setRole('a')">Я админ</button><button class="btn" onclick="setRole('m')">Я мастер</button></div></div>`;
  try{$("#nm").value=JSON.parse(new URLSearchParams(initData()).get("user")).first_name||""}catch(e){}
 }
-function setRole(r){const n=$("#nm").value.trim();if(!n){alert("Введите имя");return}user={name:n,role:r,city:$("#ct").value};S.set("user",user);reg(true);$("#nav").style.display="flex";go("home")}
+function setRole(r){const n=$("#nm").value.trim();if(!n){toast("Введите имя");return}user={name:n,role:r,city:$("#ct").value};S.set("user",user);reg(true);$("#nav").style.display="flex";go("home")}
 
-function go(p){page=p;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));render();window.scrollTo(0,0)}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
+function go(p){visit("go",[p]);go0(p)}
+function go0(p){page=p;document.querySelectorAll("nav button[data-p]").forEach(b=>b.classList.toggle("on",b.dataset.p===p));render();window.scrollTo(0,0)}
+document.querySelectorAll("nav button[data-p]").forEach(b=>b.onclick=()=>go(b.dataset.p));
 
+/* История: «Назад» снизу всегда возвращает на прошлый экран, на то же место */
+const HI=[];let CU={f:"go",a:["home"]};
+const same=(a,b)=>a.f===b.f&&(/^(go|openArt|openCat|sheetView)$/.test(a.f)?a.a[0]===b.a[0]:true);
+function visit(f,a){const n={f,a};if(same(CU,n)){CU=n;return}CU.y=scrollY;if(CU.f!=="startTest"&&CU.f!=="bookForm")HI.push(CU);else if(HI.length&&same(HI[HI.length-1],n))HI.pop();if(HI.length>30)HI.shift();CU=n;upBack()}
+function upBack(){const on=HI.length>0;$("#nb").disabled=!on;tgSend("web_app_setup_back_button",{is_visible:on})}
+function back(){const d=$("#dlg");if(d){d.remove();return}const p=HI.pop();if(!p)return;CU=p;(p.f==="go"?go0:window[p.f+"0"])(...p.a);if(p.f!=="go")page="view";upBack();scrollTo(0,p.y||0)}
+function track(){["openArt","openCat","courseView","ideaForm","screenView","pairView","slotsView","clientView","calcView","timerView","infoView","ownerView","schedView","sheetView","teamView","bookForm","startTest"].forEach(f=>{const o=window[f];window[f+"0"]=o;window[f]=(...a)=>{visit(f,a);page="view";document.querySelectorAll("nav button[data-p]").forEach(b=>b.classList.remove("on"));const r=o(...a);page="view";return r}})}
 function render(){
  if(!user)return login();
  const ea=effAcc();$("#who").innerHTML=esc(user.name)+"<br>"+(ea?(ACCN[ea]||ea)+(S.get("acc")==="владелец"&&S.get("viewas")?" 👁":""):"ждёт доступа")+" · "+esc(user.city);
@@ -661,17 +686,16 @@ function render(){
 }
 function home(){
  const res=S.get("res",[]),wk=week(),done=res.find(x=>x.week===wk);
- app.innerHTML=`<h1>Привет, ${esc(user.name)}!</h1><p class="mut">Всё, что нужно для работы — в одном месте.</p>
+ app.innerHTML=`<h1>Привет, ${esc(user.name)}!</h1><input id="q" placeholder="🔎 Поиск: крио, вода, напоминание…" oninput="search(this.value)">
+ <div id="sr"></div>
  ${!initData()?`<div class="warn">Приложение открыто не из Telegram: тесты и чек-листы не сохранятся. Откройте его через бота @kult_tela_team_bot.</div>`:regErr?`<div class="stop">Не сохранилось: ${esc(regErr)}<button class="btn" onclick="this.disabled=true;reg(true)">Нажмите ещё раз</button></div>`:!effAcc()?`<div class="warn">⏳ Доступ ждёт подтверждения владельца. Пока открыты только общие разделы.</div>`:""}
  <div id="tk"></div>
  ${homeChecks()}
  <div id="td"></div>
  ${effAcc()==="владелец"?`<button class="btn" onclick="ownerView()">👑 Мои студии: цифры и команда</button>`:""}
- <div class="card ${done?"good":"warn"}" style="margin-top:12px">${done?`✅ Тест этой недели пройден: <b>${done.score}%</b>`:`📝 Тест этой недели ещё не пройден`}
- ${done?"":`<button class="btn" onclick="go('tests')">Пройти тест</button>`}</div>
+ ${S.get("acc")==="владелец"?"":`<div class="card ${done?"good":"warn"}" style="margin-top:12px">${done?`✅ Тест этой недели пройден: <b>${done.score}%</b>`:`📝 Тест этой недели ещё не пройден`}
+ ${done?"":`<button class="btn" onclick="go('tests')">Пройти тест</button>`}</div>`}
  <div class="grid"><button class="btn ghost" onclick="go('sched')">💼 Рабочее место</button>${effAcc()?`<button class="btn ghost" onclick="infoView()">💰 Прайс и акции</button>`:""}</div>
- <input id="q" placeholder="🔎 Поиск: крио, вода, напоминание…" oninput="search(this.value)">
- <div id="sr"></div>
  ${homeExtra()}
  <h2>Разделы</h2><div class="grid">
  ${cats().map(c=>`<div class="card tap" onclick="openCat('${c}')"><div><div class="ic">${KB.find(x=>x.cat===c).ic}</div><div class="t" style="margin-top:6px">${c}</div><div class="s">${KB.filter(x=>x.cat===c&&mine(x)).length} статей</div></div></div>`).join("")}
@@ -685,11 +709,10 @@ function search(v){v=v.trim().toLowerCase();const box=$("#sr");if(v.length<2){bo
  const c=CHEAT.filter(c=>(c.t+JSON.stringify(c.rows)).toLowerCase().includes(v)).map(c=>`<div class="card tap" onclick="go('cheat')"><div class="ic">${c.ic}</div><div><div class="t">${c.t}</div><div class="s">Шпаргалка</div></div><div class="arr">›</div></div>`),t=toolList().filter(t=>(t[1]+t[3]).toLowerCase().includes(v)).map(toolCard);
  box.innerHTML=t.concat(r.map(item),c).join("")||`<p class="mut">Ничего не нашлось</p>`}
 function item(x){return `<div class="card tap" onclick="openArt('${x.id}')"><div class="ic">${x.ic}</div><div><div class="t">${x.t}</div><div class="s">${x.cat}</div></div><div class="arr">›</div></div>`}
-let from="home",fromY=0;
-function backArt(){const y=fromY;from==="course"?courseView():from==="home"?go("home"):from==="kb"?go("kb"):openCat(from);scrollTo(0,y)}
-function kb(){from="kb";app.innerHTML=`<h1>База знаний</h1>`+cats().map(c=>`<h2>${c}</h2>`+KB.filter(x=>x.cat===c&&mine(x)).map(item).join("")).join("")}
-function openCat(c){page="kb";from=c;app.innerHTML=`<span class="back" onclick="go('home')">‹ Назад</span><h1>${c}</h1>`+KB.filter(x=>x.cat===c&&mine(x)).map(item).join("");scrollTo(0,0)}
-function openArt(id){const x=KB.find(k=>k.id===id);if(!x)return go("kb");fromY=scrollY;app.innerHTML=`<span class="back" onclick="backArt()">‹ Назад</span><h1>${x.ic} ${x.t}</h1><div class="card">${x.b.startsWith("__CHECK:")?checkHTML(x.b.slice(8,-2)):x.b}</div>${artFoot(x)}`;addCopy();scrollTo(0,0)}
+let from="home",KO=[];
+function kb(){from="kb";app.innerHTML=`<h1>База знаний</h1>`+`<div class="card tap" onclick="go('cheat')"><div class="ic">⚡</div><div><div class="t">Шпаргалки</div><div class="s">настройки и цифры</div></div><div class="arr">›</div></div>`+cats().map(c=>{const L=KB.filter(x=>x.cat===c&&mine(x));return `<details ${KO.includes(c)?"open":""} ontoggle="KO=KO.filter(x=>x!=='${c}').concat(this.open?'${c}':[])"><summary>${L[0].ic} ${c} <span class="mut">${L.length}</span></summary>${L.map(item).join("")}</details>`}).join("")}
+function openCat(c){page="kb";from=c;app.innerHTML=`<h1>${c}</h1>`+KB.filter(x=>x.cat===c&&mine(x)).map(item).join("");scrollTo(0,0)}
+function openArt(id){const x=KB.find(k=>k.id===id);if(!x)return go("kb");app.innerHTML=`<h1>${x.ic} ${x.t}</h1><div class="card">${x.b.startsWith("__CHECK:")?checkHTML(x.b.slice(8,-2)):x.b}</div>${artFoot(x)}`;addCopy();scrollTo(0,0)}
 function cheat(){
  app.innerHTML=`<h1>Шпаргалки ⚡</h1><div class="card"><b>🚰 Калькулятор воды</b><input id="kg" type="number" inputmode="numeric" placeholder="Вес клиента, кг" oninput="water()"><div id="wl"></div></div><div class="warn">${CHEAT_NOTE}</div>`+CHEAT.map(c=>`<details><summary>${c.ic} ${c.t}</summary><table>${c.rows.map(r=>`<tr><td class="mut">${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join("")}</table></details>`).join("");
 }
@@ -716,7 +739,7 @@ function ans(k,el){
  document.querySelectorAll(".opt").forEach((b,j)=>{if(x.o[j].ok)b.classList.add("r")});
  {let M=S.get("miss",[]).filter(q=>q!==x.q);if(!x.o[k].ok)M.push(x.q);S.set("miss",M)}
  if(x.o[k].ok)cur.ok++;else{el.classList.add("w");cur.wrong.push(x.q+" → "+x.o.find(o=>o.ok).t)}
- try{tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("light")}catch(e){}
+ buzz("light");
  $("#nx").innerHTML=`<button class="btn" onclick="next()">${cur.i<cur.pool.length-1?"Дальше":"Результат"}</button>`;
 }
 function next(){cur.lock=0;cur.i++;if(cur.i<cur.pool.length)showQ();else finish()}
@@ -779,7 +802,7 @@ function toolList(){const e=effAcc(),L=[["screenView","Можно ли клие�
 function toolCard(t){return `<div class="card tap" onclick="${t[0]}()"><div class="ic">${t[2]}</div><div class="t" style="font-size:15px;line-height:1.25">${t[1]}</div></div>`}
 function homeExtra(){const f=S.get("fav",[]).map(i=>KB.find(k=>k.id===i)).filter(Boolean),C=courseIds(),d=C.filter(i=>S.get("read",[]).includes(i)).length;
  return `<h2>Инструменты</h2><div class="grid">${toolList().map(toolCard).join("")}</div>${effAcc()&&d<C.length?`<div class="card tap" onclick="courseView()"><div class="ic">🎓</div><div style="flex:1"><div class="t">Обучение: ${d} из ${C.length}</div><div class="bar" style="margin:6px 0 0"><i style="width:${d/C.length*100}%"></i></div></div><div class="arr">›</div></div>`:""}${f.length?`<h2>⭐ Избранное</h2>${f.map(item).join("")}`:""}`}
-function head(t,b){page="tool";app.innerHTML=`<span class="back" onclick="go('home')">‹ Главная</span><h1>${t}</h1>${b}`;scrollTo(0,0)}
+function head(t,b){page="tool";app.innerHTML=`<h1>${t}</h1>${b}`;scrollTo(0,0)}
 const copyBtn=(id,t)=>`<button class="btn ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText($('#${id}').textContent);this.textContent='✓ Скопировано'">${t||"📋 Скопировать для клиента"}</button>`;
 /* обучение, избранное, предложения */
 function courseIds(){const e=effAcc(),m=["std","m-std","m-hyg","contra","m-sos","s-path","s-abon","s-obj","s-up","adm-time","p-ems","p-cryo","p-cavi","p-laser","p-rf","p-meso","p-lipo","p-combo","p-after","c-obj"],a=["std","adm-duty2","adm-duty","adm-scripts","adm-count","adm-cert","adm-time","contra","cl-info","c-obj","c-combo","memo"];return e==="мастер"?m:e==="админ"?a:e?[...new Set(a.concat(m))]:[]}
@@ -838,14 +861,14 @@ function drawCalc(){const d=MC.info,b=$("#cao");if(!b||!d)return;const c=d.citie
 /* таймер */
 const TM=[["ЕМС Москва",[["ЕМС: похудение",30],["ЕМС: прокачка",30]]],["ЕМС Питер",[["ЕМС",40]]],["Крио",[["Крио",50],["Массаж зоны",5]]],["Кавитация",[["RF-лифтинг",10],["Кавитация",30],["Лимфодренаж",15]]],["Крио + ЕМС Москва",[["Крио",50],["Массаж",5],["Пауза, кожа согревается",10],["ЕМС без RF",60]]],["Крио + ЕМС Питер",[["Крио",50],["Массаж",5],["Пауза, кожа согревается",10],["ЕМС без RF",40]]],["Игольчатый RF",[["Анестезия под плёнкой",20],["Процедура",20],["Охлаждение −10",10]]]];
 let tmI=null,auC=null;
-function beep(){try{auC=auC||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=auC.createOscillator(),g=auC.createGain();o.connect(g);g.connect(auC.destination);o.frequency.value=880;g.gain.value=.25;o.start(auC.currentTime+t);o.stop(auC.currentTime+t+.2)})}catch(e){}try{tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred("warning")}catch(e){}}
+function beep(){try{auC=auC||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t=>{const o=auC.createOscillator(),g=auC.createGain();o.connect(g);g.connect(auC.destination);o.frequency.value=880;g.gain.value=.25;o.start(auC.currentTime+t);o.stop(auC.currentTime+t+.2)})}catch(e){}buzz("warning")}
 function timerView(){head("Таймер процедуры ⏱",'<div id="tmo"></div>');drawTimer();clearInterval(tmI);tmI=setInterval(()=>{if(!$("#tmo")){clearInterval(tmI);return}tickTimer()},500)}
 function tmStep(i){const t=S.get("tm",null);if(!t||i>=t.s.length){S.set("tm",null);drawTimer();return}t.i=i;t.end=Date.now()+t.s[i][1]*6e4;t.rung=0;S.set("tm",t);drawTimer()}
 function tmStart(k){try{auC=auC||new (window.AudioContext||window.webkitAudioContext)();auC.resume()}catch(e){}S.set("tm",{n:TM[k][0],s:TM[k][1],i:0});tmStep(0)}
 function drawTimer(){const t=S.get("tm",null),b=$("#tmo");if(!b)return;b.innerHTML=t?`<div class="card"><span class="mut">${esc(t.n)} · этап ${t.i+1} из ${t.s.length}</span><h2 style="margin:4px 0">${esc(t.s[t.i][0])}</h2><div class="big" id="tmc" style="font-size:64px"></div><div class="bar"><i id="tmb"></i></div><button class="btn" onclick="tmStep(${t.i+1})">${t.i+1<t.s.length?"Дальше: "+esc(t.s[t.i+1][0]):"Закончить"}</button><button class="btn ghost" onclick="S.set('tm',null);drawTimer()">Сбросить</button></div><p class="mut">Звук сработает, только пока приложение открыто на экране. Время не собьётся, даже если его свернуть.</p>`:`<p class="mut">Выберите процедуру. Время по протоколу, за клиентом следим сами.</p>${TM.map((x,k)=>`<div class="card tap" onclick="tmStart(${k})"><div class="ic">▶️</div><div><div class="t">${x[0]}</div><div class="s">${x[1].map(y=>y[1]+" мин "+y[0]).join(" → ")}</div></div></div>`).join("")}`;tickTimer()}
 function tickTimer(){const t=S.get("tm",null),c=$("#tmc");if(!t||!c)return;const l=Math.round((t.end-Date.now())/1000),a=Math.abs(l);c.textContent=(l<0?"+":"")+Math.floor(a/60)+":"+String(a%60).padStart(2,"0");c.style.color=l<=0?"var(--bad)":l<60?"var(--warn)":"";$("#tmb").style.width=Math.min(100,100-l/(t.s[t.i][1]*60)*100)+"%";if(l<=0&&!t.rung){t.rung=1;S.set("tm",t);beep()}}
 /* ===== ПРАЙС, АКЦИИ, АДРЕСА ===== */
-function infoView(){app.innerHTML=`<span class="back" onclick="go('home')">‹ Главная</span><h1>Прайс, акции, адреса 💰</h1><div id="iv"><p class="mut">Загружаю…</p></div>`;scrollTo(0,0);const b=$("#iv");
+function infoView(){app.innerHTML=`<h1>Прайс, акции, адреса 💰</h1><div id="iv"><p class="mut">Загружаю…</p></div>`;scrollTo(0,0);const b=$("#iv");
  swr("info",{a:"info"},d=>{if(!b.isConnected)return;if(!d){b.innerHTML=failBox("infoView()");return}if(d.error){b.innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}drawInfo(d)})}
 function drawInfo(d){const b=$("#iv");if(!b)return;const c=d.cities.includes(window._city)?window._city:d.cities.includes(user.city)?user.city:d.cities[0],P=d.prices[c]||[],pr=d.promos.filter(x=>x.studio==="Обе"||x.studio===c);
  b.innerHTML=`${d.cities.length>1?`<div style="margin:6px 0">${d.cities.map(x=>`<span class="chip ${x===c?"on":""}" style="font-size:15px;padding:7px 16px" onclick="window._city='${x}';drawInfo(MC.info)">${x}</span>`).join("")}</div>`:`<p class="mut">${esc(c)}</p>`}
@@ -856,7 +879,7 @@ function drawPrice(q){q=q.trim().toLowerCase();const R=window._pl.filter(r=>!q||
  b.innerHTML=R.length?`<div class="card"><table>${R.map(r=>`<tr><td>${esc(r[0])}${r[2]?`<br><span class="mut">${r[2]} мин</span>`:""}</td><td style="text-align:right;white-space:nowrap"><b>${nf(r[1])} ₽</b></td></tr>`).join("")}</table></div>`:'<p class="mut">Такой процедуры с ценой в прайсе нет</p>'}
 function taskCard(t){const id=esc(t.id);return `<div class="card warn" data-task="${id}"><b>${/вод/i.test(t.text)?"💧":"📌"} ${esc(t.text)}</b>${t.city?` <span class="chip">${esc(t.city)}</span>`:""}<br><span class="mut">Срок ${esc(t.due.split("-").reverse().slice(0,2).join("."))}${t.note?" · "+esc(t.note):""}</span><button class="btn" onclick="taskDone('${id}',this)">✅ Сделано</button></div>`}
 async function taskDone(id,btn){const c=btn.closest(".card");btn.disabled=true;btn.textContent="Сохраняю…";
- try{const d=await api({a:"taskdone",id});if(!d.ok)throw new Error(d.error||"");c.className="card good";c.innerHTML="✅ Отмечено, спасибо!"}
+ try{const d=await api({a:"taskdone",id});if(!d.ok)throw new Error(d.error||"");[MC.me,MC.owner].forEach((x,i)=>{if(x&&x.tasks){x.tasks=x.tasks.filter(t=>t.id!==id);S.set(i?"c_owner":"c_me",x)}});c.className="card good";c.innerHTML="✅ Отмечено, спасибо!"}
  catch(e){btn.disabled=false;btn.textContent="Не сохранилось, нажмите ещё раз"}}
 /* ===== РАЗДЕЛ ВЛАДЕЛЬЦА (данные отдаёт сервер только владельцу) ===== */
 const MON=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
@@ -864,7 +887,7 @@ const nf=n=>n==null?"—":Math.round(n).toLocaleString("ru-RU"),rub=n=>n==null?"
 const bar=v=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,(v||0)*100))}%"></i></div>`;
 const kv=a=>`<table>${a.filter(Boolean).map(r=>`<tr><td class="mut">${r[0]}</td><td style="text-align:right;white-space:nowrap"><b>${r[1]}</b></td></tr>`).join("")}</table>`;
 async function ownerView(){
- app.innerHTML=`<span class="back" onclick="go('home')">‹ Главная</span><h1>Мои студии 👑</h1><div id="ov"><p class="mut">Загружаю цифры…</p></div>`;scrollTo(0,0);
+ app.innerHTML=`<h1>Мои студии 👑</h1><div id="ov"><div class="card mut">⏳ Считаю цифры по двум студиям. В первый раз это до 10 секунд, дальше открывается сразу.</div></div>`;scrollTo(0,0);
  const box=$("#ov");swr("owner",{a:"owner"},d=>{if(!box.isConnected)return;if(!d){box.innerHTML=failBox("ownerView()");return}drawOwner(d,box)})}
 function drawOwner(d,box){if(d.error){box.innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
  const M=d.money,row=t=>M.rows.find(r=>r.t.startsWith(t))||{},m=+d.today.slice(3)-1,cur=MON[m],prev=MON[(m+11)%12],pr=row("Чистая прибыль"),goal=row("Цель чистой").all;
@@ -882,22 +905,30 @@ function drawOwner(d,box){if(d.error){box.innerHTML=`<div class="warn">${esc(d.e
  ${!d.people.length?'<div class="warn">Пока никто из сотрудников не подключён, поэтому чек-листов и тестов нет. Пусть каждый откроет бота @kult_tela_team_bot, нажмёт «Старт» и войдёт под своим именем, а вы подтвердите доступ.</div>':
  `<div class="card ${noC.length?"warn":"good"}">${noC.length?"❌ Чек-листы ещё не закрыты: <b>"+esc(noC.map(p=>p.name).join(", "))+"</b>":"✅ Чек-листы закрыты"}</div><div class="card ${noT.length?"warn":"good"}">${noT.length?"❌ Не прошли тест недели: <b>"+esc(noT.map(p=>p.name).join(", "))+"</b>":"✅ Тест недели прошли все"}</div>`+
  d.people.map(p=>`<div class="card"><b>${esc(p.name)}</b> <span class="mut">${esc(ACCN[p.acc]||p.acc)} · ${esc(p.city)}${p.works===false?" · не на смене":""}</span>${kv(p.checks.map(c=>[esc(c.t),c.total&&c.done>=c.total?"✅":c.total?`${c.done} из ${c.total}`:p.works===false?"—":"не открыт"]).concat([["Тест недели",p.test!=null?p.test+"%"+dyn(p):p.last?`не пройден, был ${p.last.score}%`:"не пройден"]]))}</div>`).join("")}
- <button class="btn ghost" onclick="ownerView()">Обновить</button><p class="mut">Деньги на ${esc(M.at)}, обновляются раз в 5 минут. Прошлый месяц показан целиком, поэтому текущий пока меньше.</p>`;
+ <button class="btn ghost" onclick="delete FT.owner;ownerView()">Обновить</button><p class="mut">Деньги на ${esc(M.at)}, обновляются раз в 5 минут. Прошлый месяц показан целиком, поэтому текущий пока меньше.</p>`;
 }
 
 /* ===== ГРАФИК И ЗАПИСЬ ===== */
-function initData(){try{return tg&&tg.initData||HASH_INIT}catch(e){return HASH_INIT}}
+function initData(){return HASH_INIT}
 const WRITE=["book","status","komdone","setacc","taskdone"];
-async function api(params){const u=CONFIG.SCRIPT_URL+"?"+new URLSearchParams(Object.assign({init:initData()},params));
- for(let n=0;;n++){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+let BUSY=0;function busy(n){BUSY+=n;$("#ld").classList.toggle("on",BUSY>0)}
+async function api(params,quiet){const u=CONFIG.SCRIPT_URL+"?"+new URLSearchParams(Object.assign({init:initData()},params)),w=WRITE.includes(params.a);
+ if(!quiet)busy(1);const sl=quiet?0:setTimeout(()=>toast("Google отвечает дольше обычного, ещё немного…"),7000);
+ try{for(let n=0;;n++){const c=new AbortController(),t=setTimeout(()=>c.abort(),w?40000:20000);
   try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error("Сервер не ответил");return await r.json()}
-  catch(e){if(n||WRITE.includes(params.a))throw e;await new Promise(f=>setTimeout(f,700))}finally{clearTimeout(t)}}}
-const MC={}; // уже загруженное: показываем сразу, обновляем в фоне
-async function swr(key,params,draw,keep){let old=MC[key]||(keep?S.get("c_"+key,null):null);if(old){MC[key]=old;draw(old)}
- const was=old&&JSON.stringify(old);
- try{const d=await api(params);if(d.error){draw(d);return}if(was&&JSON.stringify(d)===was)return;MC[key]=d;if(keep)S.set("c_"+key,d);draw(d)}catch(e){if(!old)draw(null)}}
+  catch(e){if(n||w)throw e;await new Promise(f=>setTimeout(f,700))}finally{clearTimeout(t)}}}finally{clearTimeout(sl);if(!quiet)busy(-1)}}
+const MC={},FT={},FLY={}; // что загружено, когда и что ещё в пути
+const KEEP=k=>/^(me|sched|info|owner|slots)/.test(k);
+function load(key,params,quiet){if(FLY[key])return FLY[key];return FLY[key]=api(params,quiet).then(d=>{if(!d.error){MC[key]=d;FT[key]=Date.now();if(KEEP(key))S.set("c_"+key,d)}return d}).finally(()=>delete FLY[key])}
+async function swr(key,params,draw){const old=MC[key]||(KEEP(key)?S.get("c_"+key,null):null);if(old){MC[key]=old;draw(old);if(Date.now()-(FT[key]||0)<60000)return}
+ const was=old&&JSON.stringify(old);if(FLY[key])busy(1);const fly=!!FLY[key];
+ try{const d=await load(key,params);if(was&&JSON.stringify(d)===was)return;draw(d)}catch(e){if(old)toast("Нет связи, показаны последние сохранённые данные");else draw(null)}finally{if(fly)busy(-1)}}
+/* после входа тихо подгружаем то, что откроют чаще всего */
+async function warm(){const e=effAcc();if(!e||!initData())return;const L=[["info",{a:"info"}],["sched",{a:"sched"}]];if(S.get("acc")==="владелец")L.unshift(["owner",{a:"owner"}]);
+ await Promise.all(L.map(([k,q])=>Date.now()-(FT[k]||0)<60000?0:load(k,q,true).catch(()=>0)))}
 const failBox=again=>`<div class="stop">Не получилось загрузить. Проверьте связь<button class="btn" onclick="${again}">Нажмите ещё раз</button></div>`;
-function ask(text){return new Promise(r=>{try{if(tg&&tg.showConfirm)return tg.showConfirm(text,r)}catch(e){}r(confirm(text))})}
+function ask(text,only){return new Promise(r=>{const d=document.createElement("div");d.id="dlg";d.innerHTML=`<div class="card"><p>${esc(text)}</p><button class="btn">${only?"Понятно":"Да"}</button>${only?"":'<button class="btn ghost">Нет</button>'}</div>`;d.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{d.remove();r(!i)});document.body.appendChild(d)})}
+let msT;function toast(t){const m=$("#msg");m.textContent=t;m.style.display="block";clearTimeout(msT);msT=setTimeout(()=>m.style.display="none",4000)}
 let schedCache=null;
 let ME=null;
 const VIEWACC={kom:["админ","управляющий","владелец"],zay:["админ","управляющий","владелец"],kont:["админ","управляющий","владелец"],glav:["админ","управляющий","владелец"],dengi:["админ","управляющий","владелец"],abon:["мастер","админ","управляющий","владелец"],zp:["мастер"],izp:["управляющий","владелец"],zak:["управляющий","владелец"],plan:["управляющий","владелец"],oit:["владелец"],ozp:["владелец"],orash:["владелец"]};
@@ -916,11 +947,10 @@ function drawWork(){
  const groups={"мастер":"Рабочее место мастера","админ":"Рабочее место администратора","управляющий":"Рабочее место управляющей","владелец":"Кабинет владельца"};
  $("#wk").innerHTML=(ME.acc==="владелец"?`<div class="card"><span class="mut">👁 Смотреть как:</span><br>${["владелец","управляющий","админ","мастер"].map(a=>`<span class="chip ${a===EA?"on":""}" onclick="S.set('viewas','${a}'==='владелец'?null:'${a}');render()">${ACCN[a]}</span>`).join("")}<br><span class="mut">Так видят приложение сотрудники с этим доступом: разделы, база знаний и тесты.</span></div>`:"")+`<h2>${groups[EA]}</h2><p class="mut">${esc(ME.name)}</p><div class="grid">${tiles.map(x=>`<div class="card tap" onclick="openW('${x.k}')"><div class="t">${x.t}</div></div>`).join("")}</div>`;
 }
-function backW(){return `<span class="back" onclick="go('sched')">‹ Работа</span>`}
 function openW(k){if(k==="__owner")return ownerView();if(k==="__info")return infoView();if(k==="__slots")return slotsView();if(k==="__client")return clientView();if(k==="__sched")return schedView();if(k==="__book")return bookForm();if(k==="__team")return teamView();return sheetView(k)}
 function cityPick(fn){return ME&&ME.acc!=="мастер"?`<div style="margin:6px 0">${["Москва","Питер"].map(c=>`<span class="chip ${c===(window._city||"Москва")?"on":""}" onclick="window._city='${c}';${fn}">${c}</span>`).join("")}</div>`:""}
 async function schedView(){
- app.innerHTML=backW()+`<h1>График 📅</h1><button class="btn" onclick="bookForm()">➕ Записать клиента</button><button class="btn ghost" onclick="slotsView()">📆 Свободные окна</button><div id="sc"><p class="mut">Загружаю график…</p></div>`;scrollTo(0,0);
+ app.innerHTML=`<h1>График 📅</h1><button class="btn" onclick="bookForm()">➕ Записать клиента</button><button class="btn ghost" onclick="slotsView()">📆 Свободные окна</button><div id="sc"><p class="mut">Загружаю график…</p></div>`;scrollTo(0,0);
  const box=$("#sc");swr("sched",{a:"sched"},d=>{if(!box.isConnected||box.querySelector("select"))return;if(!d){box.innerHTML=failBox("schedView()");return}drawSched(d)},true)}
 function drawSched(d){if(!$("#sc"))return;
   if(d.error){$("#sc").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
@@ -937,9 +967,9 @@ function stForm(id){const b=window._bk[id];
  <button class="btn" onclick="this.disabled=true;this.textContent='Сохраняю…';saveSt('${id}',this)">Сохранить в журнал</button>`}
 async function saveSt(id,btn){const b=window._bk[id],st=$("#ss"+id).value,pay=$("#sp"+id).value;
  try{const d=await api({a:"status",city:b.city||"",row:b.row,client:b.client,status:st,pay});if(!d.ok)throw new Error(d.error||"");b.status=st;if(pay)b.pay=pay;S.set("c_sched",MC.sched);drawSched(MC.sched)}
- catch(e){btn.disabled=false;btn.textContent="Не сохранилось, нажмите ещё раз";if(e.message&&!/fetch|abort|load/i.test(e.message))alert(e.message)}}
+ catch(e){btn.disabled=false;btn.textContent="Не сохранилось, нажмите ещё раз";if(e.message&&!/fetch|abort|load/i.test(e.message))toast(e.message)}}
 async function sheetView(k,q){
- app.innerHTML=backW()+`<div id="sv"><p class="mut">Загружаю…</p></div>`;scrollTo(0,0);
+ app.innerHTML=`<div id="sv"><p class="mut">Загружаю…</p></div>`;scrollTo(0,0);
  const box=$("#sv"),city=window._city||"Москва";swr("v_"+k+city,{a:"view",v:k,city},d=>{if(!box.isConnected||box.querySelector("select")&&k==="kom")return;if(!d){box.innerHTML=failBox(`sheetView('${k}')`);return}drawSheet(k,d)})}
 function drawSheet(k,d){{
   if(d.error){$("#sv").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
@@ -968,18 +998,18 @@ async function komDone(i,btn){const r=window._kom[i];
  try{const d=await api({a:"komdone",client:(r[3].match(/@[A-Za-z0-9_]+/)||[r[3]])[0],city:r[2],account:r[4],result:$("#kr"+i).value,next:$("#kn"+i).value?$("#kn"+i).value.split("-").reverse().join("."):"",comment:r[1]});
   $("#kd"+i).innerHTML=d.ok?'<div class="good">✓ Записано в «Контакты»</div>':`<div class="warn">${esc(d.error)}</div>`}catch(e){btn.disabled=false;btn.textContent="Не сохранилось, нажмите ещё раз"}}
 async function teamView(){
- app.innerHTML=backW()+`<h1>Команда 👥</h1><div id="tv"><p class="mut">Загружаю…</p></div>`;scrollTo(0,0);
- try{const d=await api({a:"team"});if(d.error){$("#tv").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
+ app.innerHTML=`<h1>Команда 👥</h1><div id="tv"><p class="mut">Загружаю…</p></div>`;scrollTo(0,0);
+ try{const d=await api({a:"team"});if(!$("#tv"))return;if(d.error){$("#tv").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
   $("#tv").innerHTML=d.staff.map(s=>`<div class="card"><b>${esc(s.name)}</b> <span class="mut">${esc(s.role)} · ${esc(s.city)}</span><br>
   Доступ: ${d.canEdit&&s.acc!=="владелец"?`<select onchange="setAcc('${s.id}',this.value)">${["ожидает","мастер","админ","управляющий","уволен"].map(a=>`<option ${a===s.acc?"selected":""}>${a}</option>`).join("")}</select>`:`<b>${esc(ACCN[s.acc]||s.acc)}</b>`}
   <br><span class="mut">Тест:</span> ${esc(s.test)}<br><span class="mut">Чек-листы сегодня:</span> ${s.checks.length?esc(s.checks.join(", ")):"—"}${s.active?"":" · <b>отключён</b>"}</div>`).join("");
  }catch(e){$("#tv").innerHTML='<div class="warn">Не получилось загрузить</div>'}}
-async function setAcc(id,acc){try{const d=await api({a:"setacc",id,acc});if(!d.ok)alert(d.error)}catch(e){alert("Нет связи")}}
+async function setAcc(id,acc){try{const d=await api({a:"setacc",id,acc});if(!d.ok)toast(d.error)}catch(e){toast("Нет связи")}}
 async function bookForm(pre){
  const t=new Date(Date.now()+864e5),def=t.toISOString().slice(0,10);
  const myCity=user.city==="Питер"?"Питер":"Москва";
  const times=[];for(let m=9*60;m<=22*60+30;m+=30)times.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
- app.innerHTML=`<span class="back" onclick="go('sched')">‹ Работа</span><h1>Записать клиента</h1>
+ app.innerHTML=`<h1>Записать клиента</h1>
  <div class="card"><label class="mut">Город</label><select id="bc" onchange="loadMeta()">${["Москва","Питер"].map(c=>`<option ${c===myCity?"selected":""}>${c}</option>`).join("")}</select>
  <label class="mut">Дата</label><input id="bd" type="date" value="${def}">
  <div class="grid"><div><label class="mut">Начало</label><select id="bt">${times.map(x=>`<option ${x==="12:00"?"selected":""}>${x}</option>`).join("")}</select></div>
@@ -1001,16 +1031,16 @@ async function doBook(force){
  $("#bs").disabled=true;$("#bs").textContent="Записываю…";
  try{const d=await api(q);
   if(d.warn&&await ask(d.warn)){$("#bs").disabled=false;return doBook(true)}
-  if(d.ok)delete MC.sched;
+  if(d.ok){delete FT.sched;for(const k in FT)if(k.startsWith("slots"))delete FT[k]}
   $("#br").innerHTML=d.ok?`<div class="good">${esc(d.text)}</div><button class="btn ghost" onclick="bookForm()">Записать ещё</button>`:`<div class="warn">${esc(d.error||d.warn||"Не записано")}</div>`;
-  try{d.ok&&tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred("success")}catch(e){}
+  if(d.ok)buzz("success");
  }catch(e){$("#br").innerHTML='<div class="warn">Нет связи, попробуйте ещё раз</div>'}
  $("#bs").disabled=false;$("#bs").textContent="Записать";
 }
 
 function addCopy(){document.querySelectorAll(".scr").forEach(el=>{const b=document.createElement("button");b.className="chip";b.textContent="📋 Скопировать";b.style.border="0";b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(el.firstChild.textContent.trim());b.textContent="✓ Скопировано"};el.appendChild(document.createElement("br"));el.appendChild(b)})}
 function water(){const kg=+$("#kg").value;$("#wl").innerHTML=kg?`Норма: <b>${(kg*0.03).toFixed(1)} л</b> в день, в день процедуры — <b>${(kg*0.035).toFixed(1)} л</b>`:""}
-render();
+track();checkUid();render();
 if(user)boot();
 </script>
 </body>
