@@ -25,6 +25,7 @@ p{margin:6px 0}ul,ol{margin:6px 0;padding-left:20px}li{margin:3px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid .card{margin:0;text-align:left}
 .chip{display:inline-block;font-size:12px;padding:3px 9px;border-radius:20px;background:var(--card2);color:var(--mut);margin:2px 4px 2px 0}
+.chip[onclick],a.chip,button.chip{font-size:14px;padding:8px 13px;margin:4px 6px 4px 0}
 .chip.on{background:var(--acc);color:var(--bg);font-weight:600}
 .warn{border-left:3px solid var(--warn);background:rgba(245,194,107,.08);padding:10px 12px;border-radius:10px;margin:10px 0}
 .stop{border-left:3px solid var(--bad);background:rgba(255,107,107,.08);padding:10px 12px;border-radius:10px;margin:10px 0}
@@ -50,7 +51,7 @@ nav button:disabled{visibility:hidden}#nb{color:var(--tx)}#nb span{font-size:34p
 .arm:active{opacity:.65}
 #ld{position:fixed;top:0;left:0;height:3px;width:35%;background:var(--acc);z-index:9;display:none;animation:ld 1s linear infinite}#ld.on{display:block}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
-#msg{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:none}
+#msg{pointer-events:none;position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:none}
 #dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.6);display:flex;align-items:center;padding:20px}#dlg .card{width:100%;max-width:420px;margin:auto}
 button,.tap,.chip,label,summary{touch-action:manipulation}
 .hl{background:rgba(127,179,255,.25);border-radius:3px}
@@ -80,7 +81,7 @@ function tgSend(t,d){try{d=d||{};if(window.TelegramWebviewProxy)TelegramWebviewP
 /* ================= НАСТРОЙКИ =================
    SCRIPT_URL — веб-приложение Apps Script «Командный бот» (таблица «Культ тела — команда»).
    Роли и доступы проверяет только сервер. */
-const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.5"};
+const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.6"};
 
 /* ================= БАЗА ЗНАНИЙ =================
    role: a — админы, m — мастера, all — все */
@@ -824,7 +825,7 @@ function artFoot(x){const chk=x.b.startsWith("__CHECK:"),R=S.get("read",[]),C=co
  return `${chk?"":`<button class="btn ${R.includes(x.id)?"ghost":""}" onclick="this.textContent=flip('read','${x.id}')?'✅ Прочитано':'Прочитал, понятно';this.classList.add('ghost')">${R.includes(x.id)?"✅ Прочитано":"Прочитал, понятно"}</button>${from==="course"&&n?`<button class="btn ghost" onclick="openArt('${n}')">Дальше по обучению ›</button>`:""}`}
  <div class="grid"><button class="btn ghost" style="font-size:14px" onclick="this.textContent=flip('fav','${x.id}')?'⭐ В избранном':'☆ В избранное'">${S.get("fav",[]).includes(x.id)?"⭐ В избранном":"☆ В избранное"}</button><button class="btn ghost" style="font-size:14px" onclick="ideaForm('${x.t.replace(/['"\\]/g,"")}')">💡 Есть правка</button></div>`}
 function ideaForm(w){scr_("Предложить правку 💡",`<p class="mut">Нашли ошибку, чего-то не хватает или неудобно? Напишите, сообщение уйдёт владельцу.</p><div class="card"><span class="mut">Где: ${esc(w)}</span><textarea id="idt" rows="5" style="width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:inherit;margin:8px 0" placeholder="Что поправить?"></textarea><button class="btn" id="idb">Отправить</button></div>`);
- $("#idb").onclick=async()=>{const t=$("#idt").value.trim(),b=$("#idb");if(!t)return;b.disabled=true;b.textContent="Отправляю…";try{await post({type:"idea",art:w,text:t});b.closest(".card").outerHTML='<div class="card good">✅ Отправлено, спасибо!</div>'}catch(e){b.disabled=false;b.textContent="Не отправилось, нажмите ещё раз"}}}
+ $("#idb").onclick=async()=>{const t=$("#idt").value.trim(),b=$("#idb");if(!t){toast("Сначала напишите, что поправить");$("#idt").focus();return}b.disabled=true;b.textContent="Отправляю…";try{await post({type:"idea",art:w,text:t});b.closest(".card").outerHTML='<div class="card good">✅ Отправлено, спасибо!</div>'}catch(e){b.disabled=false;b.textContent="Не отправилось, нажмите ещё раз"}}}
 function missQ(){const M=S.get("miss",[]);return Q.filter(q=>M.includes(q.q)&&mine(q))}
 /* можно ли клиенту: 2 — не делаем, 1 — сначала врач или перенос */
 const PR={ems:"ЕМС",cryo:"Крио",cavi:"Кавитация",laser:"Лазер",rf:"Игольчатый RF",smas:"SMAS",meso:"Мезо головы",lipo:"Липолитики",white:"Отбеливание",mas:"Массаж"};
@@ -1005,7 +1006,7 @@ function drawSched(d){if(!$("#sc"))return;
   const busy=d.days.filter(x=>x.works||x.bookings.length).length,cnt=d.days.reduce((a,x)=>a+x.bookings.length,0);
   $("#sc").innerHTML=`<p class="mut">На 2 месяца вперёд: рабочих дней ${busy}, записей ${cnt}. <span class="chip" onclick="window._all=!window._all;drawSched(MC.sched)">${window._all?"Скрыть пустые дни":"Показать все дни"}</span></p>`+d.days.map((x,di)=>(!window._all&&!x.today&&!x.works&&!x.bookings.length)?"":`<div class="card ${x.today?"good":""}"><b>${x.today?"Сегодня · ":""}${esc(x.label)}</b> — ${x.works?"✅ "+esc(x.where):'<span class="mut">не в смене</span>'}
    ${x.bookings.map((b,bi)=>{const id=di+"_"+bi;window._bk[id]=b;return `<div class="opt" style="cursor:default"><b>${esc(b.time)}</b> ${esc(b.proc)}${b.city&&!mst?` <span class="chip">${esc(b.city)}</span>`:""}<br><span class="mut">${esc(b.client)}${b.ok?" · ✓ подтвердил":""}${b.abon?" · аб-т: "+esc(b.abon):""}${b.note?"<br>"+esc(b.note):""}</span>
-    <div id="st${id}" style="margin-top:6px">${b.status?`<span class="chip on">${esc(b.status)}${b.pay?" · "+esc(b.pay):""}</span> `:""}<span class="chip" onclick="stForm('${id}')">✏️ Статус</span></div></div>`}).join("")||(x.works?'<p class="mut">Записей пока нет</p>':"")}</div>`).join("")+`<p class="mut">Данные из журнала, обновляются раз в 5 минут.</p>`;
+    <div id="st${id}" style="margin-top:6px">${b.status?`<span class="chip on">${esc(b.status)}${b.pay?" · "+esc(b.pay):""}</span> `:""}<span class="chip" onclick="stForm('${id}')">✏️ Статус</span>${(b.client.match(/@([A-Za-z0-9_]{4,})/)||[])[1]?`<a class="chip" style="text-decoration:none" href="https://t.me/${b.client.match(/@([A-Za-z0-9_]{4,})/)[1]}" target="_blank">✈️ Чат</a>`:""}</div></div>`}).join("")||(x.works?'<p class="mut">Записей пока нет</p>':"")}</div>`).join("")+`<p class="mut">Данные из журнала, обновляются раз в 5 минут.</p>`;
 }
 function stForm(id){const b=window._bk[id];
  $("#st"+id).innerHTML=`<select id="ss${id}">${["Состоялся","Отмена","Неявка","Перенос","Болезнь"].map(s=>`<option ${s===b.status?"selected":""}>${s}</option>`).join("")}</select>
@@ -1028,9 +1029,14 @@ function drawRows(f){f=(f||"").toLowerCase();const H=window._head,R=window._rows
  if(window._kind==="kom"){const A=[...new Set(window._rows.map(r=>r[2]+" · "+r[4]))].sort(),K=R.filter(r=>!window._acc||r[2]+" · "+r[4]===window._acc);if(window._acc&&!A.includes(window._acc)){window._acc="";return drawRows(f)}
   return $("#rw").innerHTML=(A.length>1?`<div style="margin:6px 0">${[""].concat(A).map(a=>`<span class="chip ${a===(window._acc||"")?"on":""}" onclick="window._acc='${esc(a)}';drawRows('')">${esc(a||"Все аккаунты")}</span>`).join("")}</div>`:"")+K.map((r,i)=>komCard(r,i)).join("")||'<div class="good">Сегодня писать никому не нужно 🎉</div>'}
  if(!H&&R.some(r=>r.filter(x=>String(x).trim()).length>4))return $("#rw").innerHTML=wideRows(R);
- if(!H)return $("#rw").innerHTML=`<div class="card" style="overflow-x:auto"><table>${R.map(r=>{let n=r.length;while(n>1&&!String(r[n-1]).trim())n--;return n===1?`<tr><td colspan="12">${esc(r[0])}</td></tr>`:`<tr>${r.slice(0,n).map((c,j)=>`<td${j?"":' class="mut"'}>${esc(c)}</td>`).join("")}</tr>`}).join("")}</table></div>`;
+ if(!H)return $("#rw").innerHTML=`<div class="card" style="overflow-x:auto"><table>${R.map(r=>{let n=r.length;while(n>1&&!String(r[n-1]).trim())n--;return n===1?`<tr><td colspan="12">${esc(r[0])}</td></tr>`:`<tr>${r.slice(0,n).map((c,j)=>`<td${j?/^[\d\s.,%₽–-]+$/.test(c)?' style="white-space:nowrap;text-align:right"':"":' class="mut"'}>${esc(c)}</td>`).join("")}</tr>`}).join("")}</table></div>`;
+ const cf=CF[window._kind];if(cf&&H.includes(cf.t[0])){window._rc=[];return $("#rw").innerHTML=R.slice(0,150).map(r=>rowCard(r,H,cf)).join("")||'<p class="mut">Ничего не нашлось</p>'}
  $("#rw").innerHTML=R.slice(0,150).map(r=>`<div class="card"><b>${esc(r[0])} ${esc(r[1]||"")}</b>${r.map((c,j)=>j>1&&c?`<br><span class="mut">${esc(H[j]||"")}:</span> ${esc(c)}`:"").join("")}</div>`).join("")||'<p class="mut">Пусто</p>';
 }
+/* строка списка: коротко главное, по нажатию всё остальное */
+const CF={zay:{t:["Клиент","Ник"],s:["Этап","Процедура","Город"],c:1},kont:{t:["Клиент (@ник)"],s:["Результат","Комментарий"],c:1},abon:{t:["Клиент @ТГ"],s:["Сумма, ₽","Оплата"],c:1},zak:{t:["Что купили"],s:["Сумма, ₽","Студия","Категория"]},orash:{t:["Статья"],s:["Сумма, ₽","Студия","Комментарий"]}};
+function rowCard(r,H,cf){const g=n=>{const v=String(r[H.indexOf(n)]||"").trim();return v&&/₽/.test(n)?v+" ₽":v},nk=cf.c&&(r.join(" ").match(/@([A-Za-z0-9_]{4,})/)||[])[1],city=["Москва","Питер"].find(c=>r.includes(c)),v=c=>/^https:\/\/\S+$/.test(c)?`<a href="${esc(c)}" style="color:var(--acc);word-break:break-all">${esc(c)}</a>`:esc(c);let k=-1;if(nk)k=window._rc.push({client:g(cf.t[0]).includes("@")?g(cf.t[0]):"@"+nk+" "+g(cf.t[0]),city:city||"Москва"})-1;
+ return `<details><summary>${esc([...new Set(cf.t.map(g).filter(Boolean))].join(" · ")||"без имени")}${g("Записан")==="да"?" ✅":""}<br><span class="mut" style="font-weight:400">${esc([String(r[0]).slice(0,5),...cf.s.map(g)].filter(Boolean).join(" · "))}</span></summary><div style="margin-top:8px">${r.map((c,j)=>H[j]&&H[j].length<45&&String(c).trim()&&!cf.t.includes(H[j])?`<div style="padding:3px 0"><span class="mut">${esc(H[j])}:</span> ${v(String(c).trim())}</div>`:"").join("")}</div>${nk?`<a class="chip" style="text-decoration:none" href="https://t.me/${nk}" target="_blank">✈️ Открыть чат</a><span class="chip" onclick="slotsView(window._rc[${k}])">📆 Записать</span>`:""}</details>`}
 /* широкая таблица на телефоне: каждая строка отдельной карточкой */
 function wideRows(R){let h=null;return R.map(r=>{const v=r.map(x=>String(x).trim()),n=v.filter(Boolean).length;if(n>4&&!/\d/.test(v.join(""))){h=v;return ""}
  if(h&&n>=4){if(v.slice(1).every(x=>!x||x==="–"||x==="-"))return "";return `<div class="card"><b>${esc(h[0].replace(", ₽",""))}: ${esc(v[0])}</b>${kv(v.slice(1).map((x,j)=>x&&h[j+1]?[esc(h[j+1]),esc(x)]:null))}</div>`}
