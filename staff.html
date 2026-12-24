@@ -44,6 +44,8 @@ nav button span{display:block;font-size:21px}nav button.on{color:var(--acc)}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
 summary{font-weight:600;cursor:pointer}
 nav button:disabled{opacity:.3}#nb{color:var(--tx)}#nb span{font-size:34px;line-height:27px;height:32px;font-weight:700}
+.tm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.tm button,.dy button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:12px;padding:11px 0;font-size:16px;font-weight:600}.tm button.on,.dy button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.dy{display:flex;gap:8px;overflow-x:auto;margin:8px -14px;padding:0 14px 4px}.dy button{flex:none;padding:8px 14px;line-height:1.3}.dy small{display:block;font-weight:400;font-size:12px;opacity:.75}
 #ld{position:fixed;top:0;left:0;height:3px;width:35%;background:var(--acc);z-index:9;display:none;animation:ld 1s linear infinite}#ld.on{display:block}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 #msg{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:none}
@@ -76,7 +78,7 @@ function tgSend(t,d){try{d=d||{};if(window.TelegramWebviewProxy)TelegramWebviewP
 /* ================= НАСТРОЙКИ =================
    SCRIPT_URL — веб-приложение Apps Script «Командный бот» (таблица «Культ тела — команда»).
    Роли и доступы проверяет только сервер. */
-const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.1"};
+const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.2"};
 
 /* ================= БАЗА ЗНАНИЙ =================
    role: a — админы, m — мастера, all — все */
@@ -675,10 +677,10 @@ document.querySelectorAll("nav button[data-p]").forEach(b=>b.onclick=()=>go(b.da
 /* История: «Назад» снизу всегда возвращает на прошлый экран, на то же место */
 const HI=[];let CU={f:"go",a:["home"]};
 const same=(a,b)=>a.f===b.f&&(/^(go|openArt|openCat|sheetView)$/.test(a.f)?a.a[0]===b.a[0]:true);
-function visit(f,a){const n={f,a};if(same(CU,n)){CU=n;return}CU.y=scrollY;if(CU.f!=="startTest"&&CU.f!=="bookForm")HI.push(CU);else if(HI.length&&same(HI[HI.length-1],n))HI.pop();if(HI.length>30)HI.shift();CU=n;upBack()}
+function visit(f,a){const n={f,a};if(same(CU,n)){CU=n;return}CU.y=scrollY;if(CU.f!=="startTest")HI.push(CU);else if(HI.length&&same(HI[HI.length-1],n))HI.pop();if(HI.length>30)HI.shift();CU=n;upBack()}
 function upBack(){const on=HI.length>0;$("#nb").disabled=!on;tgSend("web_app_setup_back_button",{is_visible:on})}
-function back(){const d=$("#dlg");if(d){d.remove();return}const p=HI.pop();if(!p)return;CU=p;(p.f==="go"?go0:window[p.f+"0"])(...p.a);if(p.f!=="go")page="view";upBack();scrollTo(0,p.y||0)}
-function track(){["openArt","openCat","courseView","ideaForm","screenView","pairView","slotsView","clientView","calcView","timerView","infoView","ownerView","schedView","sheetView","teamView","bookForm","startTest"].forEach(f=>{const o=window[f];window[f+"0"]=o;window[f]=(...a)=>{visit(f,a);page="view";document.querySelectorAll("nav button[data-p]").forEach(b=>b.classList.remove("on"));const r=o(...a);page="view";return r}})}
+function back(){const d=$("#dlg");if(d){[...d.querySelectorAll("button")].pop().click();return}const p=HI.pop();if(!p)return;CU=p;(p.f==="go"?go0:window[p.f+"0"])(...p.a);if(p.f!=="go")page="view";upBack();scrollTo(0,p.y||0)}
+function track(){["openArt","openCat","courseView","ideaForm","screenView","pairView","slotsView","clientView","calcView","timerView","infoView","ownerView","schedView","sheetView","teamView","startTest"].forEach(f=>{const o=window[f];window[f+"0"]=o;window[f]=(...a)=>{visit(f,a);page="view";document.querySelectorAll("nav button[data-p]").forEach(b=>b.classList.remove("on"));const r=o(...a);page="view";return r}})}
 function render(){
  if(!user)return login();
  const ea=effAcc();$("#who").innerHTML=esc(user.name)+"<br>"+(ea?(ACCN[ea]||ea)+(S.get("acc")==="владелец"&&S.get("viewas")?" 👁":""):"ждёт доступа")+" · "+esc(user.city);
@@ -797,7 +799,7 @@ function loadToday(){const e=effAcc();if(!initData()||(e!=="мастер"&&e!=="
   b.innerHTML=`<div class="card tap" style="display:block" onclick="schedView()"><div class="t">📅 ${t?"Сегодня":"Ближайшая смена"}: ${esc(x.label)} · записей ${x.bookings.length}</div>${x.bookings.slice(0,8).map(k=>`<div class="s" style="margin-top:4px"><b style="color:var(--tx)">${esc(k.time)}</b> ${esc(k.proc)}${k.status?" · "+esc(k.status):""}</div>`).join("")}${x.bookings.length>8?`<div class="s">и ещё ${x.bookings.length-8}</div>`:""}</div>`},true)}
 /* ===== ИНСТРУМЕНТЫ ===== */
 function toolList(){const e=effAcc(),L=[["screenView","Можно ли клиенту","🩺","противопоказания проверка здоровье"],["pairView","Что совмещать","🧩","совместимость один день стоп-лист"]];
- if(e)L.push(["slotsView","Свободные окна","📆","запись следующий визит время"],["clientView","Карточка клиента","🔍","история визиты абонемент ник"],["calcView","Расчёт абонемента","🧮","скидка курс цена калькулятор"]);
+ if(e)L.push(["slotsView","Запись и свободные окна","📆","записать клиента следующий визит время"],["clientView","Карточка клиента","🔍","история визиты абонемент ник"],["calcView","Расчёт абонемента","🧮","скидка курс цена калькулятор"]);
  if(e!=="админ")L.push(["timerView","Таймер процедуры","⏱","минуты крио емс"]);return L}
 function toolCard(t){return `<div class="card tap" onclick="${t[0]}()"><div class="ic">${t[2]}</div><div class="t" style="font-size:15px;line-height:1.25">${t[1]}</div></div>`}
 function homeExtra(){const f=S.get("fav",[]).map(i=>KB.find(k=>k.id===i)).filter(Boolean),C=courseIds(),d=C.filter(i=>S.get("read",[]).includes(i)).length;
@@ -833,22 +835,54 @@ function pairView(){const row=(v,n)=>`<div style="margin:6px 0">${Object.keys(PP
  head("Что совмещать 🧩",`<p class="mut">Выберите две процедуры. Ответ для одной зоны в один день.</p>${row(pa,"pa")}<p style="text-align:center;margin:2px">+</p>${row(pb,"pb")}${r?`<div class="${["good","warn","stop"][r[0]]}"><b>${["✅ Можно","⚠️ С условием","⛔ Нельзя"][r[0]]}: ${PP[pa]} + ${PP[pb]}</b><br>${r[1]}</div>`:'<div class="warn">Выберите разные процедуры</div>'}<button class="btn ghost" onclick="openArt('${effAcc()==="админ"?"c-combo":"p-combo"}')">Подробнее в базе</button>`)}
 /* свободные окна и следующий визит */
 const NEXT={"ЕМС":[3,7,60],"Кавитация":[5,7,90],"Крио":[28,42,90],"Лазер":[25,35,60],"Игольчатый RF":[28,35,90],"Мезо головы":[7,10,60],"Липолитики":[14,14,30],"Отбеливание":[30,90,90],"SMAS":[180,200,120]};
-let sl={city:"",p:"",min:60};
 const dNum=l=>{const [d,m]=l.slice(-5).split(".").map(Number),n=new Date(),y=n.getFullYear()+(m<n.getMonth()+1?1:0);return y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")},plus=n=>new Date(Date.now()+3*3600e3+n*864e5).toISOString().slice(0,10),ru=d=>d.slice(8)+"."+d.slice(5,7);
-function slotsView(){const mst=effAcc()==="мастер";sl.city=mst?user.city:sl.city||(user.city==="Питер"?"Питер":"Москва");
- head("Свободные окна 📆",`${mst?"":`<div>${["Москва","Питер"].map(c=>`<span class="chip ${c===sl.city?"on":""}" style="font-size:15px;padding:7px 16px" onclick="sl.city='${c}';slotsView()">${c}</span>`).join("")}</div>`}
- <div class="card"><label class="mut">Что было сегодня (подскажу срок повтора)</label><select onchange="sl.p=this.value;if(NEXT[sl.p])sl.min=NEXT[sl.p][2];slotsView()"><option value="">просто показать окна</option>${Object.keys(NEXT).map(k=>`<option ${k===sl.p?"selected":""}>${k}</option>`).join("")}</select>
- <label class="mut">Сколько времени нужно</label><select onchange="sl.min=+this.value;slotsView()">${[30,60,90,120,150].map(m=>`<option value="${m}" ${m===sl.min?"selected":""}>${m<60?m+" минут":m/60+" ч"}</option>`).join("")}</select>${sl.p?`<div class="good">Следующий визит: <b>${ru(plus(NEXT[sl.p][0]))}${NEXT[sl.p][1]>NEXT[sl.p][0]?"–"+ru(plus(NEXT[sl.p][1])):""}</b></div>`:""}</div><div id="slo"><p class="mut">Ищу окна…</p></div>`);
- const b=$("#slo");swr("slots"+sl.city,{a:"slots",city:sl.city},d=>{if(!b.isConnected)return;if(!d){b.innerHTML=failBox("slotsView()");return}if(d.error){b.innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}drawSlots(d,b)})}
-function drawSlots(d,b){const N=NEXT[sl.p],a=N?plus(N[0]):"",z=N?plus(N[1]):"9999",D=d.days.map(x=>({l:x.label,d:dNum(x.label),g:x.gaps.filter(g=>g[2]>=sl.min)})).filter(x=>x.g.length&&x.d>=a&&x.d<=(N?z:plus(14)));
- const start=g=>{const [h,m]=g.split(":").map(Number),t=Math.ceil((h*60+m)/30)*30;return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")},W={"пн":"в понедельник","вт":"во вторник","ср":"в среду","чт":"в четверг","пт":"в пятницу","сб":"в субботу","вс":"в воскресенье"};
- const T=D.slice(0,3).map(x=>`${W[x.l.slice(0,2)]} ${x.l.slice(3)} в ${start(x.g[x.g.length>1?1:0][0])}`);
- b.innerHTML=D.length?`<div class="card"><b>Готовый текст</b><div id="slt" style="margin:6px 0">Добрый день! ${sl.p?"Подходит время следующей процедуры, как раз чтобы закрепить результат. ":""}Есть удобное время ${T.join(T.length>2?", ":" или ")}. Что вам подходит?</div>${copyBtn("slt")}</div>${D.map(x=>`<div class="card"><b>${esc(x.l)}</b><br>${x.g.map(g=>`<span class="chip" style="font-size:14px;padding:7px 12px" onclick="bookForm({city:'${sl.city}',date:'${x.d}',time:'${start(g[0])}',min:${sl.min}})">${g[0]}–${g[1]}</span>`).join("")}</div>`).join("")}<p class="mut">Нажмите на окно, чтобы записать клиента. Данные из журнала, обновляются раз в 5 минут.</p>`:`<div class="warn">${N&&a>plus(60)?`Окна показываются на 2 месяца вперёд, а срок повтора позже. Запишите на дату от ${ru(a)}.<button class="btn" onclick="bookForm({city:'${sl.city}',date:'${a}',time:'12:00',min:${sl.min}})">Записать на ${ru(a)}</button>`:"На этот срок подходящих окон нет. Попробуйте меньше времени или без процедуры."}</div>`}
+/* один экран: процедура → свободный день → время → клиент → записать */
+let bk={city:"",p:"",min:60,d:"",t:"",acc:"",rep:0,man:0};
+const LEN=[30,60,90,120,150,180],lenT=m=>m<60?m+" мин":m%60?Math.floor(m/60)+" ч "+m%60+" мин":m/60+" ч",mm=t=>{const [h,m]=t.split(":").map(Number);return h*60+m},hh=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+const DW=["воскресенье","понедельник","вторник","среду","четверг","пятницу","субботу"],dayT=d=>{const w=DW[new Date(d+"T12:00:00Z").getUTCDay()];return (w==="вторник"?"во ":"в ")+w+" "+ru(d)};
+function nextOf(n){n=(n||"").toLowerCase();const K=[[/игольч|rf|рф/,"Игольчатый RF"],[/smas|смас/,"SMAS"],[/мезо/,"Мезо головы"],[/липо/,"Липолитики"],[/отбел/,"Отбеливание"],[/крио/,"Крио"],[/лэ|лазер/,"Лазер"],[/кави/,"Кавитация"],[/емс/,"ЕМС"]].find(x=>x[0].test(n));return K?NEXT[K[1]]:null}
+function slotsView(pre){const mst=effAcc()==="мастер",my=user.city==="Питер"?"Питер":"Москва";if(pre){Object.assign(bk,{d:"",t:"",man:0,rep:0},pre)}bk.city=mst?my:bk.city||my;
+ head("Запись клиента 📆",`${mst?"":`<div>${["Москва","Питер"].map(c=>`<span class="chip bc ${c===bk.city?"on":""}" style="font-size:15px;padding:7px 16px" onclick="bk.city='${c}';bk.d=bk.t='';document.querySelectorAll('.bc').forEach(x=>x.classList.toggle('on',x===this));bkLoad()">${c}</span>`).join("")}</div>`}
+ <div class="card"><b>1. Процедура</b><select id="bp" onchange="bkProc(this.value)"><option value="">загружаю…</option></select>
+ <label class="mut">Сколько времени</label><select id="bl" onchange="bk.min=+this.value;bk.t='';bkDraw()">${LEN.map(m=>`<option value="${m}" ${m===bk.min?"selected":""}>${lenT(m)}</option>`).join("")}</select></div>
+ <div class="card"><b>2. Свободное время</b><div id="slo"><p class="mut">Ищу свободные окна…</p></div></div>
+ <div class="card"><b>3. Клиент</b><input id="bn" placeholder="@ivan Иван" value="${esc(bk.client||"")}" oninput="bk.client=this.value;bkBtn()"><label class="mut">Аккаунт</label><select id="ba" onchange="bk.acc=this.value"></select><input id="bm" placeholder="Комментарий: аб-т 3/10, первый раз"></div>
+ <button class="btn" id="bs" onclick="doBook()"></button><div id="br"></div>`);bkBtn();bkLoad()}
+function bookForm(pre){slotsView(pre)}
+function bkLoad(){const c=bk.city,a=$("#bp"),b=$("#slo");bkBtn();if(!(MC["slots"+c]||S.get("c_slots"+c,null)))b.innerHTML='<p class="mut">Ищу свободные окна…</p>';
+ swr("meta"+c,{a:"meta",city:c},d=>{if(!a.isConnected||c!==bk.city)return;if(!d||d.error){a.innerHTML='<option value="">не загрузилось, откройте экран ещё раз</option>';return}
+  if(bk.p&&!d.procs.includes(bk.p))bk.p="";a.innerHTML='<option value="">выберите процедуру</option>'+d.procs.map(x=>`<option ${x===bk.p?"selected":""}>${esc(x)}</option>`).join("");if(!d.accounts.includes(bk.acc))bk.acc=d.accounts[0];$("#ba").innerHTML=d.accounts.map(x=>`<option ${x===bk.acc?"selected":""}>${esc(x)}</option>`).join("")});
+ swr("slots"+c,{a:"slots",city:c},d=>{if(!b.isConnected||c!==bk.city)return;if(!d){b.innerHTML=failBox("bkLoad()");return}if(d.error){b.innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}bkDraw()})}
+function bkProc(v){bk.p=v;const I=MC.info||S.get("c_info",null),r=I&&(I.prices[bk.city]||[]).find(x=>x[0]===v);if(r&&r[2]){bk.min=LEN.find(x=>x>=r[2])||180;$("#bl").value=bk.min}bk.t="";bk.rep=0;bkDraw()}
+function bkDays(){const d=MC["slots"+bk.city],N=bk.rep?nextOf(bk.p):null,a=N?plus(N[0]):"",z=N?plus(N[1]):"9999";return !d?[]:d.days.map(x=>{const T=[];x.gaps.forEach(g=>{const s=mm(g[0]),e=mm(g[1]);if(s%30&&s+bk.min<=e)T.push(g[0]);for(let t=Math.ceil(s/30)*30;t+bk.min<=e;t+=30)T.push(hh(t))});return {l:x.label,d:dNum(x.label),T}}).filter(x=>x.T.length&&x.d>=a&&x.d<=z)}
+function bkDraw(){const b=$("#slo");if(!b)return;const D=bkDays(),N=nextOf(bk.p);if(!D.some(x=>x.d===bk.d)&&!bk.man){bk.d=D[0]?D[0].d:"";bk.t=""}
+ const cur=D.find(x=>x.d===bk.d);if(!bk.man&&cur&&!cur.T.includes(bk.t))bk.t="";const sc=b.querySelector(".dy"),sx=sc?sc.scrollLeft:0;
+ const txt=D.slice(0,3).map(x=>`${dayT(x.d)} в ${x.T.find(t=>t>="12:00")||x.T[0]}`);
+ b.innerHTML=(N?`<span class="chip ${bk.rep?"on":""}" style="font-size:14px;padding:7px 12px" onclick="bk.rep=bk.rep?0:1;bk.d=bk.t='';bk.man=0;bkDraw()">↻ Повтор после сегодняшней: ${ru(plus(N[0]))}${N[1]>N[0]?"–"+ru(plus(N[1])):""}</span>`:"")
+ +(bk.man?`<div class="grid"><input id="md" type="date" value="${bk.d||plus(1)}" onchange="bk.d=this.value;bkBtn()"><input id="mt" type="time" step="300" value="${bk.t||"12:00"}" onchange="bk.t=this.value;bkBtn()"></div><span class="chip" style="font-size:14px;padding:7px 12px" onclick="bk.man=0;bk.d=bk.t='';bkDraw()">‹ К свободным окнам</span>`
+ :(D.length?`<div class="dy">${D.map(x=>`<button class="${x.d===bk.d?"on":""}" onclick="bk.d='${x.d}';bk.t='';bkDraw()">${x.l.slice(3)}<small>${x.d===plus(0)?"сегодня":x.d===plus(1)?"завтра":x.l.slice(0,2)}</small></button>`).join("")}</div><div class="tm">${cur?cur.T.map(t=>`<button class="${t===bk.t?"on":""}" onclick="bk.t='${t}';bkDraw()">${t}</button>`).join(""):""}</div>
+ <details><summary>📋 Готовый текст клиенту</summary><div id="slt" style="margin:6px 0">Добрый день! ${bk.rep?"Подходит время следующей процедуры, как раз чтобы закрепить результат. ":""}Есть удобное время ${txt.join(txt.length>2?", ":" или ")}. Что вам подходит?</div>${copyBtn("slt")}</details>`
+ :`<div class="warn">${N&&bk.rep&&plus(N[0])>plus(60)?"Окна видны на 2 месяца вперёд, а повтор позже. Укажите дату сами.":"Подходящих окон нет. Попробуйте меньше времени или другой город."}</div>`)
+ +`<span class="chip" style="font-size:14px;padding:7px 12px" onclick="bk.man=1;bk.d=bk.d||plus(${bk.rep&&N?N[0]:1});bk.t=bk.t||'12:00';bkDraw()">Другая дата или время</span>`);
+ const sn=b.querySelector(".dy");if(sn)sn.scrollLeft=sx;bkBtn()}
+function bkBtn(){const b=$("#bs");if(!b||b.dataset.w)return;const need=!bk.p?"Выберите процедуру":!bk.d||!bk.t?"Выберите время":!(bk.client||"").trim()?"Укажите клиента":"";b.disabled=!!need;b.style.opacity=need?.5:1;b.textContent=need||`✅ Записать: ${ru(bk.d)} в ${bk.t}`}
+async function doBook(force){const b=$("#bs"),q={a:"book",city:bk.city,date:bk.d,time:bk.t+"-"+hh(mm(bk.t)+bk.min),client:bk.client.trim(),proc:bk.p,account:$("#ba").value,comment:$("#bm").value.trim()},c=bk.city;
+ if(mm(bk.t)+bk.min>1439){$("#br").innerHTML='<div class="warn">Процедура заканчивается после полуночи, выберите время раньше</div>';return}
+ if(force)q.force=1;b.dataset.w=1;b.disabled=true;b.textContent="Записываю…";$("#br").innerHTML="";let ok=0,again=0;
+ try{const d=await api(q);
+  if(d.warn&&!force)again=await ask(d.warn);
+  else if(d.ok){ok=1;buzz("success");delete FT.sched;delete FT["slots"+c];const x=MC["slots"+c],y=x&&x.days.find(e=>dNum(e.label)===q.date);
+   if(y){const s=mm(bk.t),e=s+bk.min;y.gaps=y.gaps.flatMap(g=>{const a=mm(g[0]),z=mm(g[1]);return e<=a||s>=z?[g]:[[g[0],hh(s),s-a],[hh(e),g[1],z-e]].filter(v=>v[2]>=30)})}
+   if($("#br")){$("#br").innerHTML=`<div class="good">${esc(d.text)}</div><div class="card"><b>Подтверждение клиенту</b><div id="cft" style="margin:6px 0">Записал вас на ${dayT(q.date).replace(/^во? /,"")} в ${bk.t}. Буду ждать вас!</div>${copyBtn("cft")}</div>`;$("#br").scrollIntoView({block:"center"})}
+   bk.t="";bk.client="";if($("#bn")){$("#bn").value="";$("#bm").value=""}}
+  else $("#br").innerHTML=`<div class="warn">${esc(d.error||"Не записано")}</div>`;
+ }catch(e){if($("#br"))$("#br").innerHTML='<div class="stop">Ответ не пришёл. Проверьте в «Графике», появилась ли запись, и только потом нажимайте ещё раз.</div>';delete FT.sched}
+ delete b.dataset.w;if(again)return doBook(true);if($("#slo"))ok?bkLoad():bkBtn()}
 /* карточка клиента */
 function clientView(){head("Карточка клиента 🔍",`<div class="card"><input id="cq" placeholder="Ник или имя, например @ivan" onkeydown="if(event.key==='Enter')findClient()"><button class="btn" onclick="findClient()">Найти</button></div><div id="clo"></div>`)}
 async function findClient(){const q=$("#cq").value.trim(),b=$("#clo");if(q.replace("@","").length<3){b.innerHTML='<div class="warn">Введите хотя бы 3 буквы</div>';return}b.innerHTML='<p class="mut">Ищу в журнале…</p>';
  try{const d=await api({a:"client",q});if(!b.isConnected)return;if(d.error){b.innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
- b.innerHTML=d.clients.length?d.clients.map(c=>{const n=(c.client.match(/@([A-Za-z0-9_]{4,})/)||[])[1],ab=c.visits.find(v=>v.abon);return `<details ${d.clients.length===1?"open":""}><summary>${esc(c.client)} <span class="mut">· ${esc(c.city)} · визитов ${c.done}${c.missed?" · отмен "+c.missed:""}</span></summary>${ab?`<div class="good">Абонемент: ${esc(ab.abon)}</div>`:""}${c.visits.map(v=>`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(v.d)}</b> ${esc(v.proc)}${v.status?` <span class="chip">${esc(v.status)}</span>`:' <span class="chip on">запись</span>'}<br><span class="mut">${[v.sum&&v.sum!=="-"?v.sum+" ₽":"",v.pay,v.note].filter(Boolean).map(esc).join(" · ")}</span></div>`).join("")}${n?`<a class="btn ghost" style="text-align:center;text-decoration:none" href="https://t.me/${n}" target="_blank">✈️ Открыть чат</a>`:""}</details>`}).join("")+(d.more?`<p class="mut">И ещё ${d.more}. Уточните запрос.</p>`:""):'<div class="warn">В журнале такого клиента нет</div>'}catch(e){if(b.isConnected)b.innerHTML=failBox("findClient()")}}
+ window._cl=d.clients.map(c=>({client:c.client,city:c.city}));b.innerHTML=d.clients.length?d.clients.map(c=>{const n=(c.client.match(/@([A-Za-z0-9_]{4,})/)||[])[1],ab=c.visits.find(v=>v.abon);return `<details ${d.clients.length===1?"open":""}><summary>${esc(c.client)} <span class="mut">· ${esc(c.city)} · визитов ${c.done}${c.missed?" · отмен "+c.missed:""}</span></summary>${ab?`<div class="good">Абонемент: ${esc(ab.abon)}</div>`:""}${c.visits.map(v=>`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(v.d)}</b> ${esc(v.proc)}${v.status?` <span class="chip">${esc(v.status)}</span>`:' <span class="chip on">запись</span>'}<br><span class="mut">${[v.sum&&v.sum!=="-"?v.sum+" ₽":"",v.pay,v.note].filter(Boolean).map(esc).join(" · ")}</span></div>`).join("")}<button class="btn" onclick="slotsView(window._cl[${d.clients.indexOf(c)}])">📆 Записать</button>${n?`<a class="btn ghost" style="text-align:center;text-decoration:none" href="https://t.me/${n}" target="_blank">✈️ Открыть чат</a>`:""}</details>`}).join("")+(d.more?`<p class="mut">И ещё ${d.more}. Уточните запрос.</p>`:""):'<div class="warn">В журнале такого клиента нет</div>'}catch(e){if(b.isConnected)b.innerHTML=failBox("findClient()")}}
 /* расчёт абонемента */
 let ca={city:"",off:20,items:[]};
 function calcView(){head("Расчёт абонемента 🧮",'<div id="cao"><p class="mut">Загружаю прайс…</p></div>');const b=$("#cao");swr("info",{a:"info"},d=>{if(!b.isConnected)return;if(!d){b.innerHTML=failBox("calcView()");return}if(d.error){b.innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}drawCalc()})}
@@ -918,13 +952,13 @@ async function api(params,quiet){const u=CONFIG.SCRIPT_URL+"?"+new URLSearchPara
   try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error("Сервер не ответил");return await r.json()}
   catch(e){if(n||w)throw e;await new Promise(f=>setTimeout(f,700))}finally{clearTimeout(t)}}}finally{clearTimeout(sl);if(!quiet)busy(-1)}}
 const MC={},FT={},FLY={}; // что загружено, когда и что ещё в пути
-const KEEP=k=>/^(me|sched|info|owner|slots)/.test(k);
+const KEEP=k=>/^(me|sched|info|owner|slots|meta)/.test(k);
 function load(key,params,quiet){if(FLY[key])return FLY[key];return FLY[key]=api(params,quiet).then(d=>{if(!d.error){MC[key]=d;FT[key]=Date.now();if(KEEP(key))S.set("c_"+key,d)}return d}).finally(()=>delete FLY[key])}
 async function swr(key,params,draw){const old=MC[key]||(KEEP(key)?S.get("c_"+key,null):null);if(old){MC[key]=old;draw(old);if(Date.now()-(FT[key]||0)<60000)return}
  const was=old&&JSON.stringify(old);if(FLY[key])busy(1);const fly=!!FLY[key];
  try{const d=await load(key,params);if(was&&JSON.stringify(d)===was)return;draw(d)}catch(e){if(old)toast("Нет связи, показаны последние сохранённые данные");else draw(null)}finally{if(fly)busy(-1)}}
 /* после входа тихо подгружаем то, что откроют чаще всего */
-async function warm(){const e=effAcc();if(!e||!initData())return;const L=[["info",{a:"info"}],["sched",{a:"sched"}]];if(S.get("acc")==="владелец")L.unshift(["owner",{a:"owner"}]);
+async function warm(){const e=effAcc();if(!e||!initData())return;const L=[["info",{a:"info"}],["sched",{a:"sched"}]];const c=user.city==="Питер"?"Питер":"Москва";L.push(["slots"+c,{a:"slots",city:c}],["meta"+c,{a:"meta",city:c}]);if(S.get("acc")==="владелец")L.unshift(["owner",{a:"owner"}]);
  await Promise.all(L.map(([k,q])=>Date.now()-(FT[k]||0)<60000?0:load(k,q,true).catch(()=>0)))}
 const failBox=again=>`<div class="stop">Не получилось загрузить. Проверьте связь<button class="btn" onclick="${again}">Нажмите ещё раз</button></div>`;
 function ask(text,only){return new Promise(r=>{const d=document.createElement("div");d.id="dlg";d.innerHTML=`<div class="card"><p>${esc(text)}</p><button class="btn">${only?"Понятно":"Да"}</button>${only?"":'<button class="btn ghost">Нет</button>'}</div>`;d.querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{d.remove();r(!i)});document.body.appendChild(d)})}
@@ -942,7 +976,7 @@ function drawWork(){
  if(ME.error){$("#wk").innerHTML=`<div class="warn">${esc(ME.error)}</div>`;return}
  if(ME.acc==="ожидает"){$("#wk").innerHTML=`<div class="warn">⏳ ${esc(ME.name)}, владелец ещё не подтвердил ваш доступ. Как только подтвердит — придёт сообщение в боте. База знаний и тесты работают уже сейчас.</div>`;return}
  const EA=effAcc()||ME.acc;
- const tiles=(EA==="владелец"?[{k:"__owner",t:"👑 Мои студии"}]:[]).concat([{k:"__sched",t:"📅 График и записи"},{k:"__book",t:"➕ Записать клиента"},{k:"__info",t:"💰 Прайс, акции, адреса"},{k:"__slots",t:"📆 Свободные окна"},{k:"__client",t:"🔍 Карточка клиента"}],(ME.menu||[]).filter(x=>!VIEWACC[x.k]||VIEWACC[x.k].includes(EA)));
+ const tiles=(EA==="владелец"?[{k:"__owner",t:"👑 Мои студии"}]:[]).concat([{k:"__sched",t:"📅 График и записи"},{k:"__info",t:"💰 Прайс, акции, адреса"},{k:"__slots",t:"📆 Запись и свободные окна"},{k:"__client",t:"🔍 Карточка клиента"}],(ME.menu||[]).filter(x=>!VIEWACC[x.k]||VIEWACC[x.k].includes(EA)));
  if(EA==="управляющий"||EA==="владелец")tiles.push({k:"__team",t:"👥 Команда"});
  const groups={"мастер":"Рабочее место мастера","админ":"Рабочее место администратора","управляющий":"Рабочее место управляющей","владелец":"Кабинет владельца"};
  $("#wk").innerHTML=(ME.acc==="владелец"?`<div class="card"><span class="mut">👁 Смотреть как:</span><br>${["владелец","управляющий","админ","мастер"].map(a=>`<span class="chip ${a===EA?"on":""}" onclick="S.set('viewas','${a}'==='владелец'?null:'${a}');render()">${ACCN[a]}</span>`).join("")}<br><span class="mut">Так видят приложение сотрудники с этим доступом: разделы, база знаний и тесты.</span></div>`:"")+`<h2>${groups[EA]}</h2><p class="mut">${esc(ME.name)}</p><div class="grid">${tiles.map(x=>`<div class="card tap" onclick="openW('${x.k}')"><div class="t">${x.t}</div></div>`).join("")}</div>`;
@@ -950,7 +984,7 @@ function drawWork(){
 function openW(k){if(k==="__owner")return ownerView();if(k==="__info")return infoView();if(k==="__slots")return slotsView();if(k==="__client")return clientView();if(k==="__sched")return schedView();if(k==="__book")return bookForm();if(k==="__team")return teamView();return sheetView(k)}
 function cityPick(fn){return ME&&ME.acc!=="мастер"?`<div style="margin:6px 0">${["Москва","Питер"].map(c=>`<span class="chip ${c===(window._city||"Москва")?"on":""}" onclick="window._city='${c}';${fn}">${c}</span>`).join("")}</div>`:""}
 async function schedView(){
- app.innerHTML=`<h1>График 📅</h1><button class="btn" onclick="bookForm()">➕ Записать клиента</button><button class="btn ghost" onclick="slotsView()">📆 Свободные окна</button><div id="sc"><p class="mut">Загружаю график…</p></div>`;scrollTo(0,0);
+ app.innerHTML=`<h1>График 📅</h1><button class="btn" onclick="slotsView()">📆 Записать клиента, свободные окна</button><div id="sc"><p class="mut">Загружаю график…</p></div>`;scrollTo(0,0);
  const box=$("#sc");swr("sched",{a:"sched"},d=>{if(!box.isConnected||box.querySelector("select"))return;if(!d){box.innerHTML=failBox("schedView()");return}drawSched(d)},true)}
 function drawSched(d){if(!$("#sc"))return;
   if(d.error){$("#sc").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
@@ -1005,39 +1039,6 @@ async function teamView(){
   <br><span class="mut">Тест:</span> ${esc(s.test)}<br><span class="mut">Чек-листы сегодня:</span> ${s.checks.length?esc(s.checks.join(", ")):"—"}${s.active?"":" · <b>отключён</b>"}</div>`).join("");
  }catch(e){$("#tv").innerHTML='<div class="warn">Не получилось загрузить</div>'}}
 async function setAcc(id,acc){try{const d=await api({a:"setacc",id,acc});if(!d.ok)toast(d.error)}catch(e){toast("Нет связи")}}
-async function bookForm(pre){
- const t=new Date(Date.now()+864e5),def=t.toISOString().slice(0,10);
- const myCity=user.city==="Питер"?"Питер":"Москва";
- const times=[];for(let m=9*60;m<=22*60+30;m+=30)times.push(String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"));
- app.innerHTML=`<h1>Записать клиента</h1>
- <div class="card"><label class="mut">Город</label><select id="bc" onchange="loadMeta()">${["Москва","Питер"].map(c=>`<option ${c===myCity?"selected":""}>${c}</option>`).join("")}</select>
- <label class="mut">Дата</label><input id="bd" type="date" value="${def}">
- <div class="grid"><div><label class="mut">Начало</label><select id="bt">${times.map(x=>`<option ${x==="12:00"?"selected":""}>${x}</option>`).join("")}</select></div>
- <div><label class="mut">Длительность</label><select id="bl"><option value="30">30 мин</option><option value="60" selected>1 час</option><option value="90">1,5 часа</option><option value="120">2 часа</option></select></div></div>
- <label class="mut">Клиент (@ник Имя)</label><input id="bn" placeholder="@ivan Иван">
- <label class="mut">Процедура</label><select id="bp"><option>загружаю…</option></select>
- <label class="mut">Аккаунт</label><select id="ba"></select>
- <label class="mut">Комментарий</label><input id="bm" placeholder="например: аб-т 3/10, первый раз">
- <button class="btn" id="bs" onclick="doBook()">Записать</button><div id="br"></div></div>`;
- if(pre){if(pre.city)$("#bc").value=pre.city;$("#bd").value=pre.date;$("#bt").value=pre.time;if(!$("#bt").value)$("#bt").value="12:00";if(pre.min)$("#bl").value=[30,60,90,120].find(x=>x>=pre.min)||120;if(pre.client)$("#bn").value=pre.client}
- loadMeta();
-}
-async function loadMeta(){try{const d=await api({a:"meta",city:$("#bc").value});if(d.error){$("#br").innerHTML=`<div class="warn">${esc(d.error)}</div>`;return}
- $("#bp").innerHTML=d.procs.map(p=>`<option>${esc(p)}</option>`).join("");$("#ba").innerHTML=d.accounts.map(a=>`<option>${esc(a)}</option>`).join("")}catch(e){$("#bp").innerHTML="<option>нет связи</option>"}}
-async function doBook(force){
- const st=$("#bt").value,[h,m]=st.split(":").map(Number),e=h*60+m+(+$("#bl").value),end=String(Math.floor(e/60)).padStart(2,"0")+":"+String(e%60).padStart(2,"0");
- const q={a:"book",city:$("#bc").value,date:$("#bd").value,time:st+"-"+end,client:$("#bn").value.trim(),proc:$("#bp").value,account:$("#ba").value,comment:$("#bm").value.trim()};
- if(force)q.force=1; if(!q.client){$("#br").innerHTML='<div class="warn">Укажите клиента</div>';return}
- $("#bs").disabled=true;$("#bs").textContent="Записываю…";
- try{const d=await api(q);
-  if(d.warn&&await ask(d.warn)){$("#bs").disabled=false;return doBook(true)}
-  if(d.ok){delete FT.sched;for(const k in FT)if(k.startsWith("slots"))delete FT[k]}
-  $("#br").innerHTML=d.ok?`<div class="good">${esc(d.text)}</div><button class="btn ghost" onclick="bookForm()">Записать ещё</button>`:`<div class="warn">${esc(d.error||d.warn||"Не записано")}</div>`;
-  if(d.ok)buzz("success");
- }catch(e){$("#br").innerHTML='<div class="warn">Нет связи, попробуйте ещё раз</div>'}
- $("#bs").disabled=false;$("#bs").textContent="Записать";
-}
-
 function addCopy(){document.querySelectorAll(".scr").forEach(el=>{const b=document.createElement("button");b.className="chip";b.textContent="📋 Скопировать";b.style.border="0";b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(el.firstChild.textContent.trim());b.textContent="✓ Скопировано"};el.appendChild(document.createElement("br"));el.appendChild(b)})}
 function water(){const kg=+$("#kg").value;$("#wl").innerHTML=kg?`Норма: <b>${(kg*0.03).toFixed(1)} л</b> в день, в день процедуры — <b>${(kg*0.035).toFixed(1)} л</b>`:""}
 track();checkUid();render();
