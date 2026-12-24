@@ -43,9 +43,11 @@ nav button span{display:block;font-size:21px}nav button.on{color:var(--acc)}
 .mut{color:var(--mut);font-size:13px}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
 summary{font-weight:600;cursor:pointer}
-nav button:disabled{opacity:.3}#nb{color:var(--tx)}#nb span{font-size:34px;line-height:27px;height:32px;font-weight:700}
+nav button:disabled{visibility:hidden}#nb{color:var(--tx)}#nb span{font-size:34px;line-height:27px;height:32px;font-weight:700}
 .tm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.tm button,.dy button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:12px;padding:11px 0;font-size:16px;font-weight:600}.tm button.on,.dy button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .dy{display:flex;gap:8px;overflow-x:auto;margin:8px -14px;padding:0 14px 4px}.dy button{flex:none;padding:8px 14px;line-height:1.3}.dy small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.need{animation:need 1.6s}@keyframes need{0%,60%{border-color:var(--warn);box-shadow:0 0 0 3px rgba(245,194,107,.35)}}
+.arm:active{opacity:.65}
 #ld{position:fixed;top:0;left:0;height:3px;width:35%;background:var(--acc);z-index:9;display:none;animation:ld 1s linear infinite}#ld.on{display:block}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
 #msg{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:8;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:none}
@@ -78,7 +80,7 @@ function tgSend(t,d){try{d=d||{};if(window.TelegramWebviewProxy)TelegramWebviewP
 /* ================= НАСТРОЙКИ =================
    SCRIPT_URL — веб-приложение Apps Script «Командный бот» (таблица «Культ тела — команда»).
    Роли и доступы проверяет только сервер. */
-const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.2"};
+const CONFIG={SCRIPT_URL:"https://script.google.com/macros/s/AKfycbzsHrcImpDiG72uXGw1hgqZeSQ-jZQ3dv_QmM7Ofe0Jhiq2gA8oTq-qmIrAEcGuN-s-hw/exec",VERSION:"6.3"};
 
 /* ================= БАЗА ЗНАНИЙ =================
    role: a — админы, m — мастера, all — все */
@@ -629,6 +631,13 @@ const $=s=>document.querySelector(s), app=$("#app");
 /* Подпись входа берём из адреса страницы сами: приложение открывается, даже если telegram.org грузится долго или недоступен */
 const HASH_INIT=(()=>{try{const h=new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");if(h)sessionStorage.setItem("kt_init",h);return h||sessionStorage.getItem("kt_init")||""}catch(e){return ""}})();
 TGE.back_button_pressed=()=>back();
+document.addEventListener("touchstart",()=>{},{passive:true});
+/* Если кнопка не ответила или на экране ошибка, запоминаем и сообщаем на сервер: какой экран, какая кнопка, какой телефон */
+let ERQ=[],ERS=0,ert;
+function report(k,t){if(ERS>=20)return;ERS++;ERQ.push(k+": "+String(t).replace(/@\w+/g,"@ник").slice(0,160)+" ["+(typeof CU!=="undefined"?CU.f+" "+(CU.a[0]&&typeof CU.a[0]==="string"?CU.a[0]:""):"")+"]");clearTimeout(ert);ert=setTimeout(()=>{const x=ERQ;ERQ=[];if(initData())post({type:"err",text:x.join("\n"),ua:navigator.userAgent.slice(0,200),ver:CONFIG.VERSION}).catch(()=>{})},3000)}
+addEventListener("error",e=>{if(!e.message)return;toast("На этом экране ошибка, я уже сообщил о ней");report("ошибка",e.message+" стр. "+e.lineno)});
+addEventListener("unhandledrejection",e=>report("ошибка",e.reason&&e.reason.message||e.reason));
+document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest("button,[onclick],summary,a");if(!el||el.matches(".on,.on *,[onchange]"))return;const name=el.textContent.trim().slice(0,40);let hit=0;const mo=new MutationObserver(()=>hit=1);mo.observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true});const y=scrollY;setTimeout(()=>{mo.disconnect();if(!hit&&scrollY===y&&!el.matches("a"))report("кнопка не ответила",name)},600)},true);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^='https://']");if(!a)return;const u=new URL(a.href);if(u.hostname==="t.me"?tgSend("web_app_open_tg_link",{path_full:u.pathname+u.search}):tgSend("web_app_open_link",{url:u.href}))e.preventDefault()});
 function buzz(k){tgSend("web_app_trigger_haptic_feedback",k==="light"?{type:"impact",impact_style:"light"}:{type:"notification",notification_type:k})}
 /* копирование: в некоторых версиях Telegram обычный способ запрещён, тогда копируем запасным */
@@ -865,8 +874,10 @@ function bkDraw(){const b=$("#slo");if(!b)return;const D=bkDays(),N=nextOf(bk.p)
  :`<div class="warn">${N&&bk.rep&&plus(N[0])>plus(60)?"Окна видны на 2 месяца вперёд, а повтор позже. Укажите дату сами.":"Подходящих окон нет. Попробуйте меньше времени или другой город."}</div>`)
  +`<span class="chip" style="font-size:14px;padding:7px 12px" onclick="bk.man=1;bk.d=bk.d||plus(${bk.rep&&N?N[0]:1});bk.t=bk.t||'12:00';bkDraw()">Другая дата или время</span>`);
  const sn=b.querySelector(".dy");if(sn)sn.scrollLeft=sx;bkBtn()}
-function bkBtn(){const b=$("#bs");if(!b||b.dataset.w)return;const need=!bk.p?"Выберите процедуру":!bk.d||!bk.t?"Выберите время":!(bk.client||"").trim()?"Укажите клиента":"";b.disabled=!!need;b.style.opacity=need?.5:1;b.textContent=need||`✅ Записать: ${ru(bk.d)} в ${bk.t}`}
-async function doBook(force){const b=$("#bs"),q={a:"book",city:bk.city,date:bk.d,time:bk.t+"-"+hh(mm(bk.t)+bk.min),client:bk.client.trim(),proc:bk.p,account:$("#ba").value,comment:$("#bm").value.trim()},c=bk.city;
+function bkNeed(){return !bk.p?["Выберите процедуру","#bp"]:!bk.d||!bk.t?["Выберите время","#slo"]:!(bk.client||"").trim()?["Укажите клиента","#bn"]:null}
+function bkBtn(){const b=$("#bs");if(!b||b.dataset.w)return;const n=bkNeed();b.disabled=false;b.classList.toggle("ghost",!!n);b.textContent=n?"Записать":`✅ Записать: ${ru(bk.d)} в ${bk.t}`}
+async function doBook(force){const n=bkNeed();if(n){const e=$(n[1]),k=e.closest(".card")||e;k.scrollIntoView({block:"center"});k.classList.remove("need");void k.offsetWidth;k.classList.add("need");toast(n[0]);if(n[1]==="#bn")e.focus();buzz("warning");return}
+ const b=$("#bs"),q={a:"book",city:bk.city,date:bk.d,time:bk.t+"-"+hh(mm(bk.t)+bk.min),client:bk.client.trim(),proc:bk.p,account:$("#ba").value,comment:$("#bm").value.trim()},c=bk.city;
  if(mm(bk.t)+bk.min>1439){$("#br").innerHTML='<div class="warn">Процедура заканчивается после полуночи, выберите время раньше</div>';return}
  if(force)q.force=1;b.dataset.w=1;b.disabled=true;b.textContent="Записываю…";$("#br").innerHTML="";let ok=0,again=0;
  try{const d=await api(q);
